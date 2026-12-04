@@ -4,14 +4,15 @@ const FROM = "Catecheo <no-reply@catecheo.com>";
 
 export type InvitationTransport = "mailpit" | "resend" | "smtp" | "none";
 
+type InvitationEnv = {
+  MAILPIT_URL?: string;
+  RESEND_API_KEY?: string;
+  INVITE_SMTP_HOST?: string;
+  [name: string]: string | undefined;
+};
+
 /** Mailpit wins so a local stack never sends through Resend (D-043, D-045). */
-export function chooseInvitationTransport(
-  env: {
-    MAILPIT_URL?: string;
-    RESEND_API_KEY?: string;
-    INVITE_SMTP_HOST?: string;
-  } = process.env,
-): InvitationTransport {
+export function chooseInvitationTransport(env: InvitationEnv = process.env): InvitationTransport {
   if (env.MAILPIT_URL?.trim()) return "mailpit";
   if (env.RESEND_API_KEY?.trim()) return "resend";
   if (env.INVITE_SMTP_HOST?.trim()) return "smtp";
