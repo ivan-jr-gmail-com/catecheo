@@ -1,0 +1,228 @@
+{
+  "appName": "Catecheo",
+  "skipToContent": "Saltar al contenido",
+  "language": {
+    "label": "Idioma",
+    "english": "English",
+    "spanish": "Español"
+  },
+  "areas": {
+    "app": {
+      "title": "Catecheo",
+      "intro": "La aplicación central para iniciar sesión y elegir una parroquia."
+    },
+    "admin": {
+      "title": "Consola de la plataforma",
+      "intro": "Crear y administrar parroquias. Solo la usa el administrador de la plataforma."
+    },
+    "marketing": {
+      "title": "Catecheo",
+      "intro": "Administración de la OCIA para parroquias católicas."
+    }
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "parish": "Ninguna parroquia usa esta dirección.",
+    "page": "Esta página no existe."
+  },
+  "suspended": {
+    "title": "Parroquia suspendida",
+    "body": "Esta parroquia está suspendida. Las páginas públicas están apagadas y el personal no puede iniciar sesión."
+  },
+  "auth": {
+    "signIn": "Iniciar sesión",
+    "signInBody": "Usa el correo y la contraseña de tu cuenta parroquial.",
+    "signOut": "Cerrar sesión",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "invalid": "Ese correo o esa contraseña no son correctos.",
+    "forgot": "¿Olvidaste tu contraseña?",
+    "forgotTitle": "Restablecer tu contraseña",
+    "forgotBody": "Escribe tu correo y te enviaremos un enlace para elegir una contraseña nueva.",
+    "forgotSubmit": "Enviar enlace",
+    "forgotSent": "Si ese correo tiene una cuenta, el enlace va en camino.",
+    "forgotFailed": "No se pudo enviar el correo. Inténtalo de nuevo dentro de un momento.",
+    "backToSignIn": "Volver a iniciar sesión",
+    "updateTitle": "Elige una contraseña nueva",
+    "updateBody": "Usa al menos 8 caracteres.",
+    "newPassword": "Contraseña nueva",
+    "updatePassword": "Guardar contraseña",
+    "updateFailed": "Ese enlace ya no es válido. Pide uno nuevo.",
+    "passwordUpdated": "Tu contraseña quedó actualizada. Inicia sesión con ella.",
+    "parishesTitle": "Tus parroquias",
+    "parishesBody": "Elige la parroquia que quieres abrir.",
+    "parishesEmpty": "Todavía no perteneces a ninguna parroquia.",
+    "noAccessTitle": "Sin acceso",
+    "noAccessBody": "No tienes acceso a esta parroquia.",
+    "signedIn": "Sesión iniciada como",
+    "roles": {
+      "parish_admin": "Administrador parroquial",
+      "coordinator": "Coordinador",
+      "catechist": "Catequista"
+    }
+  },
+  "nav": {
+    "parish": "Parroquia",
+    "staff": "Personal"
+  },
+  "staff": {
+    "title": "Personal",
+    "body": "Invita a una persona por correo, con un rol y, si no es administrador parroquial, los grupos en los que sirve. El enlace vence en 7 días y funciona una sola vez.",
+    "invite": "Enviar invitación",
+    "role": "Rol",
+    "groups": "Grupos",
+    "groupsHint": "Elige los grupos en los que sirve esta persona.",
+    "adminHint": "Un administrador parroquial puede ver todos los grupos.",
+    "noGroups": "Esta parroquia todavía no tiene grupos. Aun así puedes enviar la invitación.",
+    "selectAll": "Seleccionar todos",
+    "pending": "Invitaciones abiertas",
+    "pendingEmpty": "No hay invitaciones abiertas.",
+    "expires": "Vence",
+    "expired": "Vencida",
+    "revoke": "Revocar",
+    "sent": "Invitación enviada.",
+    "revoked": "Invitación revocada.",
+    "alreadyMember": "Esa persona ya forma parte del personal de esta parroquia.",
+    "mailFailed": "No se pudo enviar la invitación. Inténtalo de nuevo.",
+    "invalid": "Revisa el correo, el rol y los grupos, e inténtalo de nuevo.",
+    "people": "Personas",
+    "peopleEmpty": "Todavía no hay otras personas en el personal.",
+    "allGroups": "Todos los grupos",
+    "saveGroups": "Guardar grupos",
+    "groupsSaved": "Grupos guardados."
+  },
+  "invite": {
+    "title": "Aceptar invitación",
+    "body": "Únete a {parish} como {role}.",
+    "invalidTitle": "Invitación no disponible",
+    "invalidBody": "Esta invitación ya no es válida. Pide una nueva al administrador parroquial.",
+    "signInToAccept": "Inicia sesión con {email} para aceptar esta invitación.",
+    "signIn": "Iniciar sesión",
+    "wrongAccount": "Tienes la sesión iniciada como {email}. Esta invitación es para otro correo. Cierra la sesión y abre el enlace otra vez.",
+    "firstName": "Nombre",
+    "lastName": "Apellido",
+    "create": "Crear cuenta y unirme",
+    "accept": "Aceptar y unirme",
+    "passwordHint": "Usa al menos 8 caracteres.",
+    "failed": "No se pudo aceptar esta invitación. Pide una nueva al administrador parroquial.",
+    "alreadyMember": "Ya perteneces a esta parroquia."
+  },
+  "console": {
+    "title": "Consola de la plataforma",
+    "body": "Crea una parroquia e invita a su primer administrador parroquial. Suspender una parroquia apaga su sitio.",
+    "noAccess": "Solo un administrador de la plataforma puede usar esta consola.",
+    "name": "Nombre de la parroquia",
+    "slug": "Dirección",
+    "slugHint": "Letras, números y guiones. Esto se convierte en la dirección de la parroquia.",
+    "timezone": "Zona horaria",
+    "timezoneHint": "Lo habitual es America/Chicago.",
+    "language": "Idioma",
+    "adminEmail": "Correo del administrador parroquial",
+    "create": "Crear parroquia",
+    "parishes": "Parroquias",
+    "active": "Activa",
+    "suspended": "Suspendida",
+    "staffCount": "Personal",
+    "suspend": "Suspender",
+    "reactivate": "Reactivar",
+    "pendingInvite": "Invitación enviada a {email}.",
+    "inviteAdmin": "Enviar invitación",
+    "created": "Parroquia creada. La invitación fue enviada.",
+    "inviteSent": "Invitación enviada.",
+    "updated": "Parroquia actualizada.",
+    "taken": "Ya hay una parroquia con esa dirección.",
+    "mailFailed": "La parroquia quedó guardada, pero no se pudo enviar la invitación. Envíala de nuevo desde la lista.",
+    "invalid": "Revisa el nombre, la dirección, la zona horaria, el idioma y el correo.",
+    "audit": "Actividad reciente",
+    "auditEmpty": "Todavía no hay actividad.",
+    "actions": {
+      "parish.created": "Parroquia creada",
+      "parish.suspended": "Parroquia suspendida",
+      "parish.reactivated": "Parroquia reactivada",
+      "invitation.created": "Invitación enviada",
+      "invitation.revoked": "Invitación revocada",
+      "invitation.accepted": "Invitación aceptada",
+      "settings.updated": "Configuración guardada",
+      "group.created": "Grupo creado",
+      "group.archived": "Grupo archivado",
+      "cycle.created": "Ciclo creado",
+      "cycle.current": "Ciclo actual cambiado",
+      "cycle.archived": "Ciclo archivado",
+      "membership.groups_updated": "Grupos del personal guardados"
+    }
+  },
+  "parish": {
+    "nav": {
+      "settings": "Configuración",
+      "groups": "Grupos",
+      "cycles": "Ciclos",
+      "staff": "Personal"
+    },
+    "settingsTitle": "Configuración de la parroquia",
+    "settingsBody": "El nombre que ve la gente y cómo contactar a la parroquia. El logotipo queda para después.",
+    "nameEn": "Nombre en inglés",
+    "nameEs": "Nombre en español",
+    "contactEmail": "Correo de contacto",
+    "contactPhone": "Teléfono",
+    "address": "Dirección",
+    "website": "Sitio web",
+    "save": "Guardar",
+    "saved": "Configuración guardada.",
+    "invalid": "Revisa los nombres y los datos de contacto, e inténtalo de nuevo.",
+    "groupsTitle": "Grupos",
+    "groupsBody": "Los grupos permanecen de un ciclo a otro. Archivar un grupo lo oculta de las invitaciones nuevas y conserva su historial.",
+    "language": "Idioma del grupo",
+    "access": "¿Quién debe tener acceso?",
+    "accessHint": "Están marcadas las personas que ya sirven en todos los grupos.",
+    "createGroup": "Crear grupo",
+    "groupCreated": "Grupo creado.",
+    "groupArchived": "Grupo archivado.",
+    "groupInvalid": "Revisa los dos nombres y el idioma, e inténtalo de nuevo.",
+    "groupsEmpty": "Esta parroquia todavía no tiene grupos.",
+    "cyclesTitle": "Ciclos",
+    "cyclesBody": "Un ciclo es un año del programa. Solo uno puede ser el ciclo actual.",
+    "cycleName": "Nombre",
+    "starts": "Comienza",
+    "ends": "Termina",
+    "threshold": "Umbral de riesgo (%)",
+    "thresholdHint": "Lo habitual es 75. Se aplica a todos los grupos de este ciclo.",
+    "createCycle": "Crear ciclo",
+    "cycleCreated": "Ciclo creado.",
+    "cycleUpdated": "Ciclo actual actualizado.",
+    "cycleArchived": "Ciclo archivado.",
+    "cycleInvalid": "Revisa el nombre, las fechas y el umbral, e inténtalo de nuevo.",
+    "cyclesEmpty": "Todavía no hay ciclos.",
+    "current": "Actual",
+    "makeCurrent": "Hacer actual",
+    "archive": "Archivar",
+    "active": "Activos",
+    "archivedList": "Archivados"
+  },
+  "home": {
+    "title": "Catecheo",
+    "intro": "Administración de la OCIA para la parroquia.",
+    "exampleHeading": "Lista de ejemplo",
+    "exampleNote": "Filas de muestra, no son datos de una parroquia. En el teléfono cada fila es una tarjeta; en una pantalla más ancha es una tabla.",
+    "empty": "No hay nada que mostrar.",
+    "nameLabel": "Nombre",
+    "nameHint": "Campo de ejemplo. Lo que se escribe aquí no se guarda.",
+    "namePlaceholder": "Ana López",
+    "columns": {
+      "name": "Nombre",
+      "group": "Grupo",
+      "stage": "Etapa"
+    },
+    "rows": [
+      {
+        "name": "Ana López",
+        "group": "Adultos en español",
+        "stage": "Catecúmeno"
+      },
+      {
+        "name": "John Smith",
+        "group": "Adultos en inglés",
+        "stage": "Inquiridor"
+      }
+    ]
+  }
+}

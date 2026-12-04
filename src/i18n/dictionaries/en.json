@@ -1,0 +1,228 @@
+{
+  "appName": "Catecheo",
+  "skipToContent": "Skip to content",
+  "language": {
+    "label": "Language",
+    "english": "English",
+    "spanish": "Español"
+  },
+  "areas": {
+    "app": {
+      "title": "Catecheo",
+      "intro": "The central app for signing in and choosing a parish."
+    },
+    "admin": {
+      "title": "Platform console",
+      "intro": "Create and manage parishes. Only the platform administrator uses this."
+    },
+    "marketing": {
+      "title": "Catecheo",
+      "intro": "OCIA administration for Catholic parishes."
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "parish": "No parish uses this address.",
+    "page": "This page does not exist."
+  },
+  "suspended": {
+    "title": "Parish suspended",
+    "body": "This parish is suspended. Public pages are off, and staff cannot sign in."
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signInBody": "Use the email and password for your parish account.",
+    "signOut": "Sign out",
+    "email": "Email",
+    "password": "Password",
+    "invalid": "That email or password is not right.",
+    "forgot": "Forgot your password?",
+    "forgotTitle": "Reset your password",
+    "forgotBody": "Enter your email and we will send a link to choose a new password.",
+    "forgotSubmit": "Send reset link",
+    "forgotSent": "If that email has an account, a reset link is on its way.",
+    "forgotFailed": "The reset email could not be sent. Try again in a little while.",
+    "backToSignIn": "Back to sign in",
+    "updateTitle": "Choose a new password",
+    "updateBody": "Use at least 8 characters.",
+    "newPassword": "New password",
+    "updatePassword": "Save new password",
+    "updateFailed": "That reset link is no longer valid. Request a new one.",
+    "passwordUpdated": "Your password is updated. Sign in with it.",
+    "parishesTitle": "Your parishes",
+    "parishesBody": "Choose the parish you want to open.",
+    "parishesEmpty": "You are not a member of a parish yet.",
+    "noAccessTitle": "No access",
+    "noAccessBody": "You do not have access to this parish.",
+    "signedIn": "Signed in as",
+    "roles": {
+      "parish_admin": "Parish admin",
+      "coordinator": "Coordinator",
+      "catechist": "Catechist"
+    }
+  },
+  "nav": {
+    "parish": "Parish",
+    "staff": "Staff"
+  },
+  "staff": {
+    "title": "Staff",
+    "body": "Invite a person by email with a role and, unless they are a parish admin, the groups they serve. The link expires in 7 days and works once.",
+    "invite": "Send invitation",
+    "role": "Role",
+    "groups": "Groups",
+    "groupsHint": "Choose the groups this person works with.",
+    "adminHint": "A parish admin can see every group.",
+    "noGroups": "This parish has no groups yet. You can still send the invitation.",
+    "selectAll": "Select all",
+    "pending": "Open invitations",
+    "pendingEmpty": "No open invitations.",
+    "expires": "Expires",
+    "expired": "Expired",
+    "revoke": "Revoke",
+    "sent": "Invitation sent.",
+    "revoked": "Invitation revoked.",
+    "alreadyMember": "That person is already on the staff of this parish.",
+    "mailFailed": "The invitation could not be sent. Try again.",
+    "invalid": "Check the email, role, and groups, then try again.",
+    "people": "People",
+    "peopleEmpty": "No one else is on the staff yet.",
+    "allGroups": "All groups",
+    "saveGroups": "Save groups",
+    "groupsSaved": "Groups saved."
+  },
+  "invite": {
+    "title": "Accept invitation",
+    "body": "Join {parish} as {role}.",
+    "invalidTitle": "Invitation not available",
+    "invalidBody": "This invitation is no longer valid. Ask your parish admin for a new one.",
+    "signInToAccept": "Sign in with {email} to accept this invitation.",
+    "signIn": "Sign in",
+    "wrongAccount": "You are signed in as {email}. This invitation is for a different email. Sign out, then open the link again.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "create": "Create account and join",
+    "accept": "Accept and join",
+    "passwordHint": "Use at least 8 characters.",
+    "failed": "This invitation could not be accepted. Ask your parish admin for a new one.",
+    "alreadyMember": "You already belong to this parish."
+  },
+  "console": {
+    "title": "Platform console",
+    "body": "Create a parish and invite its first parish admin. Suspending a parish turns its site off.",
+    "noAccess": "Only a platform administrator can use this console.",
+    "name": "Parish name",
+    "slug": "Address",
+    "slugHint": "Letters, numbers, and hyphens. This becomes the parish address.",
+    "timezone": "Time zone",
+    "timezoneHint": "The usual choice is America/Chicago.",
+    "language": "Language",
+    "adminEmail": "Parish admin email",
+    "create": "Create parish",
+    "parishes": "Parishes",
+    "active": "Active",
+    "suspended": "Suspended",
+    "staffCount": "Staff",
+    "suspend": "Suspend",
+    "reactivate": "Reactivate",
+    "pendingInvite": "Invitation sent to {email}.",
+    "inviteAdmin": "Send invitation",
+    "created": "Parish created. The invitation was sent.",
+    "inviteSent": "Invitation sent.",
+    "updated": "Parish updated.",
+    "taken": "A parish already uses that address.",
+    "mailFailed": "The parish is saved, but the invitation email could not be sent. Send it again from the list.",
+    "invalid": "Check the name, address, time zone, language, and email.",
+    "audit": "Recent activity",
+    "auditEmpty": "No activity yet.",
+    "actions": {
+      "parish.created": "Parish created",
+      "parish.suspended": "Parish suspended",
+      "parish.reactivated": "Parish reactivated",
+      "invitation.created": "Invitation sent",
+      "invitation.revoked": "Invitation revoked",
+      "invitation.accepted": "Invitation accepted",
+      "settings.updated": "Parish settings saved",
+      "group.created": "Group created",
+      "group.archived": "Group archived",
+      "cycle.created": "Cycle created",
+      "cycle.current": "Current cycle changed",
+      "cycle.archived": "Cycle archived",
+      "membership.groups_updated": "Staff groups saved"
+    }
+  },
+  "parish": {
+    "nav": {
+      "settings": "Settings",
+      "groups": "Groups",
+      "cycles": "Cycles",
+      "staff": "Staff"
+    },
+    "settingsTitle": "Parish settings",
+    "settingsBody": "The name people see, and how to reach the parish. A logo comes later.",
+    "nameEn": "Name in English",
+    "nameEs": "Name in Spanish",
+    "contactEmail": "Contact email",
+    "contactPhone": "Phone",
+    "address": "Address",
+    "website": "Website",
+    "save": "Save",
+    "saved": "Settings saved.",
+    "invalid": "Check the names and contact details, then try again.",
+    "groupsTitle": "Groups",
+    "groupsBody": "Groups stay from one cycle to the next. Archiving a group hides it from new invitations and keeps its history.",
+    "language": "Language of the group",
+    "access": "Who should have access?",
+    "accessHint": "People who already serve in every group are checked.",
+    "createGroup": "Create group",
+    "groupCreated": "Group created.",
+    "groupArchived": "Group archived.",
+    "groupInvalid": "Check both names and the language, then try again.",
+    "groupsEmpty": "This parish has no groups yet.",
+    "cyclesTitle": "Cycles",
+    "cyclesBody": "A cycle is one year of the program. Only one cycle is current.",
+    "cycleName": "Name",
+    "starts": "Starts",
+    "ends": "Ends",
+    "threshold": "At-risk threshold (%)",
+    "thresholdHint": "75 is the usual choice. It applies to every group in this cycle.",
+    "createCycle": "Create cycle",
+    "cycleCreated": "Cycle created.",
+    "cycleUpdated": "Current cycle updated.",
+    "cycleArchived": "Cycle archived.",
+    "cycleInvalid": "Check the name, the dates, and the threshold, then try again.",
+    "cyclesEmpty": "There are no cycles yet.",
+    "current": "Current",
+    "makeCurrent": "Make current",
+    "archive": "Archive",
+    "active": "Active",
+    "archivedList": "Archived"
+  },
+  "home": {
+    "title": "Catecheo",
+    "intro": "OCIA administration for the parish.",
+    "exampleHeading": "Example list",
+    "exampleNote": "Sample rows, not parish data. On a phone each row is a card; on a wider screen it is a table.",
+    "empty": "Nothing to show.",
+    "nameLabel": "Name",
+    "nameHint": "Example field. Nothing typed here is saved.",
+    "namePlaceholder": "Ana López",
+    "columns": {
+      "name": "Name",
+      "group": "Group",
+      "stage": "Stage"
+    },
+    "rows": [
+      {
+        "name": "Ana López",
+        "group": "Spanish adults",
+        "stage": "Catechumen"
+      },
+      {
+        "name": "John Smith",
+        "group": "English adults",
+        "stage": "Inquirer"
+      }
+    ]
+  }
+}

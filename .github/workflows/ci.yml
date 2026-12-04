@@ -61,9 +61,42 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
 
+  isolation:
+    name: Database isolation
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 54322:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+      - name: Apply migrations and run isolation tests
+        env:
+          DATABASE_MIGRATION_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          DATABASE_URL: postgresql://catecheo_app:catecheo_app@127.0.0.1:54322/postgres
+        run: |
+          node scripts/migrate.mjs
+          npm run test:isolation
+
   deploy-preview:
     name: Deploy Preview
-    needs: checks
+    needs: [checks, isolation]
     if: github.event_name == 'push' && github.ref == 'refs/heads/preview'
     runs-on: ubuntu-latest
     environment:
@@ -75,12 +108,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Phase 0: no migrations yet. Prove the secret and the network path to the database.
-      # Phase 1 replaces this with the real migrate command (it must run before the deploy).
-      - name: Database check (migrations start in Phase 1)
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Apply database migrations
         env:
           DATABASE_MIGRATION_URL: ${{ secrets.DATABASE_MIGRATION_URL }}
-        run: psql "$DATABASE_MIGRATION_URL" -v ON_ERROR_STOP=1 -tA -c "select current_user || ' @ ' || current_setting('server_version');"
+          CATECHEO_APP_PASSWORD: ${{ secrets.CATECHEO_APP_PASSWORD }}
+        run: node scripts/migrate.mjs
 
       - name: Deploy to Vercel (Preview)
         env:
@@ -91,7 +130,7 @@ jobs:
 
   deploy-production:
     name: Deploy Production
-    needs: checks
+    needs: [checks, isolation]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
@@ -103,10 +142,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Database check (migrations start in Phase 1)
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Apply database migrations
         env:
           DATABASE_MIGRATION_URL: ${{ secrets.DATABASE_MIGRATION_URL }}
-        run: psql "$DATABASE_MIGRATION_URL" -v ON_ERROR_STOP=1 -tA -c "select current_user || ' @ ' || current_setting('server_version');"
+        run: node scripts/migrate.mjs
 
       - name: Deploy to Vercel (Production)
         env:

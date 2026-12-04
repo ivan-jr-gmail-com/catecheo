@@ -10,12 +10,23 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --experimental-strip-types --test src/i18n/resolve-locale.test.ts src/lib/host.test.ts src/lib/auth-redirect.test.ts src/lib/invitation.test.ts src/lib/platform.test.ts src/lib/parish.test.ts src/lib/send-email.test.ts",
+    "test:isolation": "node --experimental-strip-types --test src/lib/isolation.test.ts",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:seed-demo-staff": "node scripts/seed-demo-staff.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
     "next": "16.4.6",
+    "postgres": "^4.2.0",
+    "radix-ui": "^1.8.1",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
@@ -24,7 +35,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
-    "supabase": "2.122.1",
+    "supabase": "3.5.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
