@@ -114,7 +114,7 @@ export default async function StaffPage({
                         <select
                           name="role"
                           defaultValue={person.role}
-                          className="h-11 w-full rounded-md border border-input bg-transparent px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                          className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring"
                         >
                           <option value="coordinator">{dictionary.auth.roles.coordinator}</option>
                           <option value="catechist">{dictionary.auth.roles.catechist}</option>

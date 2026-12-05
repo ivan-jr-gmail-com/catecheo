@@ -23,8 +23,8 @@ export function ParishNav({
           aria-current={current === key ? "page" : undefined}
           className={
             current === key
-              ? "inline-flex h-11 items-center rounded-md bg-foreground px-3 text-base text-background"
-              : "inline-flex h-11 items-center rounded-md border px-3 text-base"
+              ? "inline-flex h-11 items-center rounded-lg bg-primary px-3 text-base text-primary-foreground no-underline hover:no-underline"
+              : "inline-flex h-11 items-center rounded-lg border border-border bg-card px-3 text-base text-foreground no-underline hover:bg-accent hover:no-underline"
           }
         >
           {labels[key]}

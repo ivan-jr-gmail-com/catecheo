@@ -31,7 +31,7 @@ export default async function ParishesPage() {
             <li key={parish.slug}>
               <a
                 href={`${labeledOrigin(host, parish.slug)}/`}
-                className="flex min-h-12 items-center justify-between gap-3 rounded-md border px-4 py-3 text-base"
+                className="flex min-h-12 items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 text-base no-underline hover:bg-accent hover:no-underline"
               >
                 <span className="font-medium">{parish.name}</span>
                 <span className="text-muted-foreground">{copy.roles[parish.role]}</span>

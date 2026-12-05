@@ -14,7 +14,7 @@ import { createParish, inviteFirstAdmin, setParishStatus } from "@/lib/platform-
 import { listPlatformAudit, listPlatformParishes } from "@/lib/platform-store";
 
 const selectClass =
-  "h-11 w-full rounded-md border border-input bg-transparent px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
+  "h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring";
 
 export async function PlatformConsole({
   searchParams,
@@ -104,7 +104,7 @@ export async function PlatformConsole({
         <h2 className="text-xl font-semibold tracking-tight">{copy.parishes}</h2>
         <ul className="flex flex-col gap-3">
           {parishes.map((parish) => (
-            <li key={parish.id} className="flex flex-col gap-3 rounded-md border p-4">
+            <li key={parish.id} className="flex flex-col gap-3 rounded-lg border bg-card p-4">
               <div className="flex flex-col gap-1">
                 <p className="text-base font-medium">{parish.name}</p>
                 <p className="text-base text-muted-foreground">

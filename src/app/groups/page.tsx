@@ -19,7 +19,7 @@ import { listGroups, listParishStaff } from "@/lib/parish-store";
 export const instant = false;
 
 const selectClass =
-  "h-11 w-full rounded-md border border-input bg-transparent px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
+  "h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring";
 
 export default async function GroupsPage({
   searchParams,
