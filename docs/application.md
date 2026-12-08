@@ -246,8 +246,8 @@ Phases are exit criteria, not fixed dates. Pace is best effort (D-065). The cale
 | Phase | What it is | Status |
 | --- | --- | --- |
 | **0 · Setup** | Repo, Vercel, Supabase preview and prod, DNS, Resend domain, CI, empty app on `app.preview.catecheo.com` | **Done** (2026-11-11). Pipeline run `43112531861`. |
-| **1 · Foundation** | Shell, hostname routing, RLS, login, invitations, platform console, parish settings, groups, cycles, staff | **Built.** Local exit passed on 2026-12-03. Preview is deployed. The Preview exit walkthrough is **not** done (see [Dec 5 Preview exit check](#dec-5-preview-exit-check)). |
-| **2 · Core program** | People and enrollments, sacramental and pastoral records, sessions, attendance, rites, dashboard | **Next**, after the Preview exit. A local people/enrollments draft is uncommitted and is not this exit. |
+| **1 · Foundation** | Shell, hostname routing, RLS, login, invitations, platform console, parish settings, groups, cycles, staff | **Done.** Local exit passed on 2026-12-03. Preview exit passed on 2026-12-05. See [phase-one.md](./phase-one.md). |
+| **2 · Core program** | People and enrollments, sacramental and pastoral records, sessions, attendance, rites, dashboard | **Next.** A local people/enrollments draft is uncommitted and is not shipped. |
 | **3 · Registration** | Public form, Turnstile, immediate create, review/merge, public calendar, team page, QR | Not started. |
 | **4 · Reports** | Attendance, rosters, contacts, exports, badges | Not started. Not required on go-live day. |
 | **5 · Hardening** | Support grants in the UI, backups and a restore drill, monitoring, Playwright, paid plans | Not started. |
@@ -334,8 +334,8 @@ Values stay in the password manager, GitHub environments, or Vercel. They are no
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`
-- `DATABASE_URL` — role `catecheo_app` through the pooler
-- `DATABASE_PRIVILEGED_URL` — session pooler, `postgres.<project-ref>` user
+- `DATABASE_URL` — role `catecheo_app` on the **transaction** pooler (port 6543)
+- `DATABASE_PRIVILEGED_URL` — **session** pooler (port 5432), `postgres.<project-ref>` user
 - `RESEND_API_KEY`
 - `MAILPIT_URL` must be **unset** so mail uses Resend
 
@@ -355,7 +355,7 @@ On `catecheo-preview`, the Auth site URL is `https://app.preview.catecheo.com`. 
 
 ### Database pooler roles
 
-Supavisor accepts a custom login. Migrations use the **session** pooler (port 5432) on `aws-0-us-east-1.pooler.supabase.com` as `postgres.<project-ref>`. The runtime role is `catecheo_app.<project-ref>`. The transaction pooler (port 6543) was verified for `catecheo_app`: transaction-local settings are visible inside the transaction and gone after commit. Direct Supabase connections are IPv6-only, so CI uses the pooler.
+Supavisor accepts a custom login. Migrations use the **session** pooler (port 5432) on `aws-0-us-east-1.pooler.supabase.com` as `postgres.<project-ref>`. On Preview, `DATABASE_URL` is `catecheo_app.<project-ref>` on the **transaction** pooler (port 6543). `DATABASE_PRIVILEGED_URL` is the **session** pooler. Transaction-local settings are visible inside the transaction and gone after commit. Direct Supabase connections are IPv6-only, so CI uses the pooler. Preview was redeployed after that pooler wiring, then the Dec 5 exit ran.
 
 `catecheo_app` is `LOGIN NOINHERIT` with **no** `BYPASSRLS` and no table grants. It may `SET ROLE` to `app_tenant` or `app_public` (both `NOLOGIN`). The local owner role `postgres` is not a superuser but **does** have `BYPASSRLS`. Invite accept and a few audited platform writes use `DATABASE_PRIVILEGED_URL` for that reason. Do not grant `catecheo_app` bypass.
 
@@ -363,26 +363,17 @@ Supavisor accepts a custom login. Migrations use the **session** pooler (port 54
 
 ### Bypass status
 
-**Vercel Authentication (Deployment Protection) is on** for Preview. Only a Vercel-logged-in visitor can open `*.preview.catecheo.com`. **Protection Bypass for Automation is not configured.** That is why an unattended browser cannot finish the Preview exit. Revisit the bypass before Phase 3 (a stranger must register on Preview) and before CI browser tests (D-073).
-
-RLS bypass is separate and must stay limited to the owner connection, as above.
+**Vercel Authentication (Deployment Protection) is on** for Preview. The **Vercel Preview protection bypass is still enabled.** RLS bypass is separate and must stay limited to the owner connection, as above. Revisit who can open Preview before Phase 3, when a stranger must be able to register (D-073).
 
 ## Dec 5 Preview exit check
 
-The Phase 1 exit on Preview was **not completed**.
+The Phase 1 exit on Preview was **completed** on 2026-12-05. Full steps are in [phase-one.md](./phase-one.md#preview-exit-check-2026-12-05). Accounts are in [accounts.md](./accounts.md).
 
-What was already true going into that check (status from 2026-12-04, CI run `47450753683`):
+Preview was redeployed after the pooler fix. From `https://admin.preview.catecheo.com`, **Demo Parish A** (`demo-a`, `America/Chicago`, English) was created. The invitation arrived from `Catecheo <no-reply@catecheo.com>`. `ivanjr+catecheo-admin@gmail.com` (Demo Admin) accepted and landed on `https://demo-a.preview.catecheo.com` as parish admin, created **Demo Group / Grupo Demo**, and invited a coordinator and a catechist. Both accepted and are assigned to that group on `/staff`. No open invitations remained. Production and `catecheo-prod` were not touched.
 
-- Checks, database isolation, and Deploy Preview passed. Deploy Production was skipped.
-- Preview was serving the `preview` branch (`d7cfbdf`, then the branding commit `754e698` on 2026-12-05).
-- `ivan.jr@gmail.com` is a confirmed Auth user on `catecheo-preview`, with a `profiles` row and a `platform_admins` row.
-- Auth site URL and the four Preview redirects above were set.
+Known issue from that check: Demo Group does not show on the coordinator or catechist home pages, even though `/staff` shows the assignment.
 
-The browser opened `https://admin.preview.catecheo.com` and stopped on the **Vercel login**. No parish was created, no invitation was sent, and no coordinator or catechist was accepted on Preview in that attempt. An earlier draft of [`demo-and-test-data.md`](./demo-and-test-data.md) listed a “Demo Group” and plus-address staff on Preview. Those rows are **not** in the session record. Do not assume they exist.
-
-The same exit **did** pass locally on 2026-12-03. See [`demo-and-test-data.md`](./demo-and-test-data.md).
-
-Next step is still that Preview walkthrough, once a person who is signed in to Vercel runs it, or once a protection bypass exists. Do not treat the uncommitted people draft as a substitute.
+The same exit also passed locally on 2026-12-03 (Exit Parish). See [`demo-and-test-data.md`](./demo-and-test-data.md).
 
 ## People and enrollments draft (uncommitted)
 
@@ -412,14 +403,15 @@ St. Bart’s **2027–28** cycle runs on Catecheo from the first registration (D
 
 ## Known issues
 
-- Preview exit is blocked by Vercel Authentication. Bypass for automation is not set.
+- On Preview, Demo Group is assigned to the coordinator and the catechist on `/staff`, but it does not show on their home pages.
+- The Vercel Preview protection bypass is still enabled. Deployment Protection itself is also still on.
 - ZimaBlade Supabase CLI is still **2.122.1**. The PC pin is **3.5.0** (D-079). Replace the ZimaBlade binary before the next `supabase start`. The local stack has been left running so Auth settings in `config.toml` are not necessarily live.
-- Hosted invitation mail does nothing useful until `RESEND_API_KEY` is set on Vercel and `MAILPIT_URL` is unset. Whether that key is present was not re-checked after the Dec 4 deploy. The local key is empty on purpose.
+- Preview invitation mail works: the Dec 5 exit received mail from `Catecheo <no-reply@catecheo.com>`. Locally, `MAILPIT_URL` wins and the Resend key stays empty on purpose.
 - The Vercel CLI is not installed on the dev PC, and there is no `.vercel` link. Deploys go through GitHub Actions.
 - Spanish through the Phase 1 staff flow was approved on 2026-12-03. Later text, including the people draft, still needs Ivan’s review.
 - GitHub 2FA on the personal account was deferred until before real parish data.
 - Turnstile, MFA for platform admins, support-grant UI, and per-parish logo/color editing are not built.
-- The people draft was started before the Preview exit finished. Leave it uncommitted until that exit is done, unless Ivan says otherwise.
+- The people/enrollments draft is parked. It is an uncommitted local working copy only. It is not on `preview` and it is not deployed.
 
 ## Known gaps / next work
 
