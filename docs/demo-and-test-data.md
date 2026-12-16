@@ -122,7 +122,7 @@ Older planning text that describes “English and Spanish groups, staff in all t
 | --- | --- | --- |
 | `demo-a` / `demo-b` tenants + empty parish_settings | Yes, from `seed.sql` via migrate | **Not** from this seed file. Tenants appear only if created earlier (console, manual SQL, or prior ops). |
 | `demo-admin@catecheo.test` parish admin + platform admin | Only if `db:seed-demo-staff` was run | Not defined in repo seeds |
-| Groups / cycles / multi-role staff | On the ZimaBlade, from the UI (see above). Not in seed files. | Not created by the Dec 5 check. |
+| Groups / cycles / multi-role staff | On the ZimaBlade, from the UI (see above). Not in seed files. | Demo Parish A only: group Demo Group / Grupo Demo, parish admin, coordinator, and catechist. No Preview cycle. |
 | Invitation mail | Mailpit | Resend |
 | Auth / DB project | Local Supabase stack | Hosted `catecheo-preview` |
 
@@ -132,20 +132,29 @@ CI’s isolation job uses a throwaway Postgres service, runs migrate (which seed
 
 ## Preview (`catecheo-preview`) — what was actually recorded
 
-`seed.sql` does **not** run on Preview. Hostnames `demo-a` and `demo-b` exist in DNS. That does not create tenant rows.
+`seed.sql` does **not** run on Preview. Hostnames `demo-a` and `demo-b` exist in DNS. Only `demo-a` has a tenant row. `demo-b` is DNS only.
 
 | What | Detail |
 | --- | --- |
-| Platform admin | `ivan.jr@gmail.com` — confirmed Auth user, `profiles` row, `platform_admins` row (status 2026-12-04). No parish membership was recorded. |
+| Platform admin | `ivan.jr@gmail.com` — confirmed Auth user, `profiles` row, `platform_admins` row. No parish membership was recorded. |
+| Parish | **Demo Parish A** (`demo-a`), `America/Chicago`, English, active. Created 2026-12-05 from `https://admin.preview.catecheo.com`. |
+| Parish admin | `ivanjr+catecheo-admin@gmail.com` — display name Demo Admin. Landed on `https://demo-a.preview.catecheo.com`. |
+| Group | **Demo Group / Grupo Demo**, assigned on `/staff` to the coordinator and the catechist. |
+| Coordinator | `ivanjr+catecheo-coordinator@gmail.com` |
+| Catechist | `ivanjr+catecheo-catechist@gmail.com` |
+| Cycle | None recorded. |
 | Password | **shared test password, not stored here** |
-| Parishes, groups, cycles, staff | **Not created by the Dec 5 exit check.** The browser stopped at the Vercel login on `https://admin.preview.catecheo.com`. |
-| Earlier draft of this file | Listed “Demo Group / Grupo Demo” and `ivanjr+catecheo-admin@gmail.com`, `ivanjr+catecheo-coordinator@gmail.com`, and `ivanjr+catecheo-catechist@gmail.com`. Those addresses are **not** in the session record. Do not treat them as present. |
+| Open invitations | None remained after the exit. |
+
+Known issue: Demo Group does not show on the coordinator or catechist home pages, even though `/staff` shows the assignment.
 
 Production (`catecheo-prod`) was not seeded and was not touched.
 
 ## Dec 5 Preview exit check
 
-The check did not finish. See [application.md](./application.md#dec-5-preview-exit-check). CI run `47450753683` had already deployed Preview. Branding commit `754e698` was pushed to `preview` the same day and redeployed the shell. Neither step created demo staff on `catecheo-preview`.
+The check **completed** on 2026-12-05. Steps and accounts are in [phase-one.md](./phase-one.md#preview-exit-check-2026-12-05) and [accounts.md](./accounts.md). See also [application.md](./application.md#dec-5-preview-exit-check).
+
+CI run `47450753683` deployed Preview before the check. Branding commit `754e698` was pushed to `preview` the same day and redeployed the shell. The parish, group, and three staff accounts above were created in the exit itself, not by that deploy.
 
 ---
 

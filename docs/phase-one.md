@@ -143,7 +143,6 @@ Demo Group does not show on the coordinator or catechist home pages, even though
 - The ZimaBlade Supabase CLI is still 2.122.1. The PC pin is 3.5.0. Replace the ZimaBlade binary before the next `supabase start`. Local Auth settings in `config.toml` are not necessarily live until that restart.
 - GitHub 2FA on the personal account was deferred until before real parish data.
 - Turnstile, enforced MFA for platform admins, support-grant UI, and per-parish logo editing are not built.
-- `docs/demo-and-test-data.md` on this branch still describes an earlier, unfinished reading of the Dec 5 check. [accounts.md](./accounts.md) and this file are the record of what completed.
 
 ## What is parked
 
