@@ -244,6 +244,10 @@
   "home": {
     "title": "Catecheo",
     "intro": "OCIA administration for the parish.",
+    "groups": "Groups",
+    "yourGroups": "Your groups",
+    "groupsEmpty": "No groups yet.",
+    "groupsUnassigned": "No groups are assigned to you yet.",
     "exampleHeading": "Example list",
     "exampleNote": "Sample rows, not parish data. On a phone each row is a card; on a wider screen it is a table.",
     "empty": "Nothing to show.",

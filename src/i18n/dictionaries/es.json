@@ -63,11 +63,11 @@
   },
   "nav": {
     "parish": "Parroquia",
-    "staff": "Personal",
+    "staff": "Staff",
     "people": "Participantes"
   },
   "staff": {
-    "title": "Personal",
+    "title": "Staff",
     "body": "Invita a una persona por correo, con un rol y, si no es administrador parroquial, los grupos en los que sirve. El enlace vence en 7 días y funciona una sola vez.",
     "invite": "Enviar invitación",
     "role": "Rol",
@@ -123,7 +123,7 @@
     "parishes": "Parroquias",
     "active": "Activa",
     "suspended": "Suspendida",
-    "staffCount": "Personal",
+    "staffCount": "Staff",
     "suspend": "Suspender",
     "reactivate": "Reactivar",
     "pendingInvite": "Invitación enviada a {email}.",
@@ -159,7 +159,7 @@
       "settings": "Configuración",
       "groups": "Grupos",
       "cycles": "Ciclos",
-      "staff": "Personal"
+      "staff": "Staff"
     },
     "settingsTitle": "Configuración de la parroquia",
     "settingsBody": "El nombre que ve la gente y cómo contactar a la parroquia. El logotipo queda para después.",
@@ -244,6 +244,10 @@
   "home": {
     "title": "Catecheo",
     "intro": "Administración de la OCIA para la parroquia.",
+    "groups": "Grupos",
+    "yourGroups": "Tus grupos",
+    "groupsEmpty": "Todavía no hay grupos.",
+    "groupsUnassigned": "Todavía no tienes grupos asignados.",
     "exampleHeading": "Lista de ejemplo",
     "exampleNote": "Filas de muestra, no son datos de una parroquia. En el teléfono cada fila es una tarjeta; en una pantalla más ancha es una tabla.",
     "empty": "No hay nada que mostrar.",

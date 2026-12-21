@@ -8,8 +8,11 @@ import { destinationAfterLogin } from "@/lib/auth-redirect";
 import { PlatformConsole } from "@/components/platform-console";
 import { can } from "@/lib/authz";
 import { getAuthClaims, listMyParishes } from "@/lib/auth-session";
+import { withTenant } from "@/lib/db";
 import { getHostContext } from "@/lib/get-host-context";
 import { getTenantContext } from "@/lib/get-tenant-context";
+import { groupLabel } from "@/lib/invitation";
+import { listGroups } from "@/lib/parish-store";
 
 // Parish lookup reads the database during the request. The layout opt-out does
 // not cover this page, and Suspense around notFound() would answer 200.
@@ -21,7 +24,8 @@ export default async function Home({
   searchParams: Promise<{ error?: string; created?: string; sent?: string; updated?: string }>;
 }) {
   const host = await getHostContext();
-  const dictionary = getDictionary(await getLocale());
+  const locale = await getLocale();
+  const dictionary = getDictionary(locale);
 
   if (host.area === "parish") {
     const context = await getTenantContext();
@@ -45,6 +49,23 @@ export default async function Home({
         </div>
       );
     }
+    const groups = await withTenant(
+      {
+        tenantId: context.tenant.id,
+        userId: context.user.id,
+        role: context.membership.role,
+      },
+      (tx) => listGroups(tx),
+    );
+    const visibleGroups = groups.filter((group) => {
+      if (group.archivedAt) return false;
+      return context.groupIds === "ALL" || context.groupIds.includes(group.id);
+    });
+    const groupsHeading =
+      context.groupIds === "ALL" ? dictionary.home.groups : dictionary.home.yourGroups;
+    const groupsEmpty =
+      context.groupIds === "ALL" ? dictionary.home.groupsEmpty : dictionary.home.groupsUnassigned;
+
     return (
       <div className="flex max-w-2xl flex-col gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">
@@ -56,6 +77,20 @@ export default async function Home({
         <p className="text-base leading-7">
           {dictionary.auth.roles[context.membership.role]}
         </p>
+        <section className="flex flex-col gap-2 pt-2">
+          <h2 className="text-lg font-semibold tracking-tight">{groupsHeading}</h2>
+          {visibleGroups.length === 0 ? (
+            <p className="text-base leading-7">{groupsEmpty}</p>
+          ) : (
+            <ul className="flex flex-col gap-1">
+              {visibleGroups.map((group) => (
+                <li key={group.id} className="text-base leading-7">
+                  {groupLabel(group.name, locale)}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
         {can(context, "manage_parish") ? (
           <Link
             href="/settings"
