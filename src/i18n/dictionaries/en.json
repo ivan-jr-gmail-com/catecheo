@@ -63,7 +63,8 @@
   },
   "nav": {
     "parish": "Parish",
-    "staff": "Staff"
+    "staff": "Staff",
+    "people": "Participants"
   },
   "staff": {
     "title": "Staff",
@@ -148,7 +149,9 @@
       "cycle.created": "Cycle created",
       "cycle.current": "Current cycle changed",
       "cycle.archived": "Cycle archived",
-      "membership.groups_updated": "Staff groups saved"
+      "membership.groups_updated": "Staff groups saved",
+      "participant.created": "Person added",
+      "enrollment.created": "Enrollment added"
     }
   },
   "parish": {
@@ -197,6 +200,46 @@
     "archive": "Archive",
     "active": "Active",
     "archivedList": "Archived"
+  },
+  "people": {
+    "title": "Participants",
+    "body": "Search by name across every cycle. A person stays on the parish record, and each year is an enrollment in one group.",
+    "search": "Search",
+    "query": "Name",
+    "empty": "No one matches.",
+    "addTitle": "Add a person",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "preferredName": "Preferred name",
+    "email": "Email",
+    "phone": "Phone",
+    "language": "Language",
+    "birthDate": "Date of birth",
+    "cycle": "Cycle",
+    "group": "Group",
+    "status": "Status",
+    "save": "Add person",
+    "enroll": "Enroll in another cycle",
+    "edit": "Edit",
+    "back": "Back to list",
+    "contact": "Contact",
+    "enrollment": "Enrollment",
+    "editTitle": "Person details",
+    "saveEdit": "Save details",
+    "saveEnrollment": "Save enrollment",
+    "enrollmentHint": "Change the group or status. Inactive and Withdrawn take the person off the active roster for that cycle.",
+    "created": "Person added.",
+    "enrolled": "Enrollment added.",
+    "updated": "Details saved.",
+    "enrollmentUpdated": "Enrollment saved.",
+    "invalid": "Check the name, contact, cycle, and group.",
+    "needProgram": "Add a group and a cycle before enrolling someone.",
+    "statuses": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "withdrawn": "Withdrawn",
+      "completed": "Completed"
+    }
   },
   "home": {
     "title": "Catecheo",

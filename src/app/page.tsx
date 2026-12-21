@@ -64,6 +64,14 @@ export default async function Home({
             {dictionary.nav.parish}
           </Link>
         ) : null}
+        {can(context, "view_participants") ? (
+          <Link
+            href="/participants"
+            className="inline-flex h-11 items-center text-base underline-offset-4 hover:underline"
+          >
+            {dictionary.nav.people}
+          </Link>
+        ) : null}
         {can(context, "invite_staff") ? (
           <Link
             href="/staff"

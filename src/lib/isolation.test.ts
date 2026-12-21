@@ -20,6 +20,13 @@ import {
   listParishStaff,
   setCurrentCycle,
 } from "./parish-store.ts";
+import {
+  addParticipant,
+  enrollParticipant,
+  searchParticipants,
+  updateEnrollment,
+  updateParticipant,
+} from "./participant-store.ts";
 import { withPublicTenant, withTenant, withUser } from "./tenant-session.ts";
 
 loadEnvFile(".env.local");
@@ -88,6 +95,8 @@ test("every tenant table has tenant_id, forced RLS, and the isolation policy", a
 test("the runtime login cannot read tables outside the wrapper", async () => {
   await assert.rejects(app`select id from public.tenants`);
   await assert.rejects(app`select tenant_id from tenant.groups`);
+  await assert.rejects(app`select id from tenant.participants`);
+  await assert.rejects(app`select id from tenant.enrollments`);
   await assert.rejects(app`select id from public.audit_events`);
   await assert.rejects(app`select user_id from public.platform_admins`);
   const notAdmin = await app<{ ok: boolean }[]>`select app.am_platform_admin() as ok`;
@@ -614,6 +623,211 @@ test("groups and cycles stay inside the parish that created them", async () => {
     }
     await owner`delete from public.profiles where id in (${adminId}, ${catechistId})`;
     await owner`delete from auth.users where id in (${adminId}, ${catechistId})`.catch(() => undefined);
+  }
+});
+
+test("a person stays in one parish and each cycle is a separate enrollment", async () => {
+  const adminId = crypto.randomUUID();
+  const slugA = `pa${adminId.slice(0, 8)}`;
+  const slugB = `pb${adminId.slice(0, 8)}`;
+  await insertProfile(owner, adminId, `people-${adminId}@catecheo.test`);
+  const [parishA] = await owner<{ id: string }[]>`
+    insert into public.tenants (slug, name, timezone)
+    values (${slugA}, 'People A', 'America/Chicago')
+    returning id
+  `;
+  const [parishB] = await owner<{ id: string }[]>`
+    insert into public.tenants (slug, name, timezone)
+    values (${slugB}, 'People B', 'America/Chicago')
+    returning id
+  `;
+  await owner`
+    insert into tenant.parish_settings (tenant_id, display_name)
+    values (${parishA.id}, ${owner.json({ en: "People A", es: "People A" })}),
+           (${parishB.id}, ${owner.json({ en: "People B", es: "People B" })})
+  `;
+  await owner`
+    insert into tenant.memberships (tenant_id, user_id, role)
+    values (${parishA.id}, ${adminId}, 'parish_admin')
+  `;
+  const admin = { tenantId: parishA.id, userId: adminId, role: "parish_admin" };
+  try {
+    const setup = await withTenant(app, admin, async (tx) => {
+      const english = await createGroup(tx, {
+        nameEn: "English adults",
+        nameEs: "Adultos en inglés",
+        language: "en",
+        membershipIds: [],
+      });
+      const spanish = await createGroup(tx, {
+        nameEn: "Spanish adults",
+        nameEs: "Adultos en español",
+        language: "es",
+        membershipIds: [],
+      });
+      const first = await createCycle(tx, {
+        name: "OCIA 2027–2028",
+        startDate: "2027-09-01",
+        endDate: "2028-05-31",
+        threshold: 75,
+      });
+      const second = await createCycle(tx, {
+        name: "OCIA 2028–2029",
+        startDate: "2028-09-01",
+        endDate: "2029-05-31",
+        threshold: 75,
+      });
+      return { english, spanish, first, second };
+    });
+    const person = {
+      firstName: "Ana",
+      lastName: "López",
+      preferredName: "",
+      email: "ana@catecheo.test",
+      phone: "",
+      language: "en" as const,
+      birthDate: "1984-03-02",
+      status: "active" as const,
+      groupIds: "ALL" as const,
+    };
+    const id = await withTenant(app, admin, (tx) =>
+      addParticipant(tx, { ...person, cycleId: setup.first, groupId: setup.english }),
+    );
+    assert.ok(id);
+    const again = await withTenant(app, admin, (tx) =>
+      enrollParticipant(tx, {
+        participantId: id,
+        cycleId: setup.first,
+        groupId: setup.spanish,
+        status: "active",
+        groupIds: "ALL",
+      }),
+    );
+    assert.equal(again, false);
+    const returned = await withTenant(app, admin, (tx) =>
+      enrollParticipant(tx, {
+        participantId: id,
+        cycleId: setup.second,
+        groupId: setup.spanish,
+        status: "active",
+        groupIds: "ALL",
+      }),
+    );
+    assert.equal(returned, true);
+    const found = await withTenant(app, admin, (tx) =>
+      searchParticipants(tx, { query: "Ana", pattern: "%Ana%", groupIds: "ALL" }),
+    );
+    assert.equal(found.length, 1);
+    assert.equal(found[0]?.enrollments.length, 2);
+    assert.deepEqual(
+      found[0]?.enrollments.map((enrollment) => enrollment.cycleName).sort(),
+      ["OCIA 2027–2028", "OCIA 2028–2029"],
+    );
+    const ownGroup = await withTenant(app, admin, (tx) =>
+      searchParticipants(tx, { query: "", pattern: null, groupIds: [setup.english] }),
+    );
+    assert.equal(ownGroup.length, 1);
+    assert.equal(ownGroup[0]?.enrollments.length, 1);
+    assert.equal(ownGroup[0]?.enrollments[0]?.groupId, setup.english);
+    const blocked = await withTenant(app, admin, (tx) =>
+      addParticipant(tx, { ...person, cycleId: setup.first, groupId: setup.spanish, groupIds: [setup.english] }),
+    );
+    assert.equal(blocked, null);
+    const renamed = await withTenant(app, admin, (tx) =>
+      updateParticipant(tx, {
+        id,
+        firstName: "Ana",
+        lastName: "López",
+        preferredName: "Anita",
+        email: "anita@catecheo.test",
+        phone: "312-555-0142",
+        language: "es",
+        birthDate: "1984-03-02",
+        groupIds: "ALL",
+      }),
+    );
+    assert.equal(renamed, true);
+    const firstEnrollment = found[0]?.enrollments.find((enrollment) => enrollment.groupId === setup.english);
+    assert.ok(firstEnrollment);
+    const deactivated = await withTenant(app, admin, (tx) =>
+      updateEnrollment(tx, {
+        enrollmentId: firstEnrollment.id,
+        participantId: id,
+        groupId: setup.english,
+        status: "inactive",
+        groupIds: "ALL",
+      }),
+    );
+    assert.equal(deactivated, true);
+    const movedOut = await withTenant(app, admin, (tx) =>
+      updateEnrollment(tx, {
+        enrollmentId: firstEnrollment.id,
+        participantId: id,
+        groupId: setup.spanish,
+        status: "inactive",
+        groupIds: [setup.english],
+      }),
+    );
+    assert.equal(movedOut, false);
+    const afterEdit = await withTenant(app, admin, (tx) =>
+      searchParticipants(tx, { query: "Anita", pattern: "%Anita%", groupIds: "ALL" }),
+    );
+    assert.equal(afterEdit[0]?.preferredName, "Anita");
+    assert.equal(afterEdit[0]?.email, "anita@catecheo.test");
+    assert.equal(
+      afterEdit[0]?.enrollments.find((enrollment) => enrollment.id === firstEnrollment.id)?.status,
+      "inactive",
+    );
+    const otherParish = await withTenant(
+      app,
+      { tenantId: parishB.id, userId: adminId, role: "parish_admin" },
+      async (tx) => ({
+        people: await searchParticipants(tx, { query: "Anita", pattern: "%Anita%", groupIds: "ALL" }),
+        renamed: await updateParticipant(tx, {
+          id,
+          firstName: "Other",
+          lastName: "Parish",
+          preferredName: "",
+          email: "",
+          phone: "",
+          language: "en",
+          birthDate: "",
+          groupIds: "ALL",
+        }),
+      }),
+    );
+    assert.equal(otherParish.people.length, 0);
+    assert.equal(otherParish.renamed, false);
+    const audits = await owner<{ action: string }[]>`
+      select action from public.audit_events
+      where tenant_id = ${parishA.id}
+        and action in ('participant.created', 'participant.updated', 'enrollment.created', 'enrollment.updated')
+      order by action
+    `;
+    assert.deepEqual(
+      audits.map((row) => row.action),
+      [
+        "enrollment.created",
+        "enrollment.created",
+        "enrollment.updated",
+        "participant.created",
+        "participant.updated",
+      ],
+    );
+  } finally {
+    for (const parishId of [parishA.id, parishB.id]) {
+      await owner`delete from public.audit_events where tenant_id = ${parishId}`;
+      await owner`delete from tenant.enrollments where tenant_id = ${parishId}`;
+      await owner`delete from tenant.participants where tenant_id = ${parishId}`;
+      await owner`delete from tenant.group_assignments where tenant_id = ${parishId}`;
+      await owner`delete from tenant.groups where tenant_id = ${parishId}`;
+      await owner`delete from tenant.cycles where tenant_id = ${parishId}`;
+      await owner`delete from tenant.memberships where tenant_id = ${parishId}`;
+      await owner`delete from tenant.parish_settings where tenant_id = ${parishId}`;
+      await owner`delete from public.tenants where id = ${parishId}`;
+    }
+    await owner`delete from public.profiles where id = ${adminId}`;
+    await owner`delete from auth.users where id = ${adminId}`.catch(() => undefined);
   }
 });
 

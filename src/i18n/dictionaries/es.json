@@ -63,7 +63,8 @@
   },
   "nav": {
     "parish": "Parroquia",
-    "staff": "Personal"
+    "staff": "Personal",
+    "people": "Participantes"
   },
   "staff": {
     "title": "Personal",
@@ -148,7 +149,9 @@
       "cycle.created": "Ciclo creado",
       "cycle.current": "Ciclo actual cambiado",
       "cycle.archived": "Ciclo archivado",
-      "membership.groups_updated": "Grupos del personal guardados"
+      "membership.groups_updated": "Grupos del personal guardados",
+      "participant.created": "Persona agregada",
+      "enrollment.created": "Inscripción agregada"
     }
   },
   "parish": {
@@ -197,6 +200,46 @@
     "archive": "Archivar",
     "active": "Activos",
     "archivedList": "Archivados"
+  },
+  "people": {
+    "title": "Participantes",
+    "body": "Busca por nombre en todos los ciclos. La persona permanece en el registro de la parroquia, y cada año es una inscripción en un grupo.",
+    "search": "Buscar",
+    "query": "Nombre",
+    "empty": "Nadie coincide.",
+    "addTitle": "Agregar una persona",
+    "firstName": "Nombre",
+    "lastName": "Apellido",
+    "preferredName": "Nombre de preferencia",
+    "email": "Correo",
+    "phone": "Teléfono",
+    "language": "Idioma",
+    "birthDate": "Fecha de nacimiento",
+    "cycle": "Ciclo",
+    "group": "Grupo",
+    "status": "Estado",
+    "save": "Agregar persona",
+    "enroll": "Inscribir en otro ciclo",
+    "edit": "Editar",
+    "back": "Volver a la lista",
+    "contact": "Contacto",
+    "enrollment": "Inscripción",
+    "editTitle": "Datos de la persona",
+    "saveEdit": "Guardar datos",
+    "saveEnrollment": "Guardar inscripción",
+    "enrollmentHint": "Cambia el grupo o el estado. Inactivo y Retirado sacan a la persona de la lista activa de ese ciclo.",
+    "created": "Persona agregada.",
+    "enrolled": "Inscripción agregada.",
+    "updated": "Datos guardados.",
+    "enrollmentUpdated": "Inscripción guardada.",
+    "invalid": "Revisa el nombre, el contacto, el ciclo y el grupo.",
+    "needProgram": "Agrega un grupo y un ciclo antes de inscribir a alguien.",
+    "statuses": {
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "withdrawn": "Retirado",
+      "completed": "Completado"
+    }
   },
   "home": {
     "title": "Catecheo",

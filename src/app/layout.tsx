@@ -58,6 +58,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const links = await parishLinks();
 
   const sidebarLinks = [
+    ...(links.people ? [{ href: links.people, label: dictionary.nav.people }] : []),
     ...(links.parish ? [{ href: links.parish, label: dictionary.nav.parish }] : []),
     ...(links.staff ? [{ href: links.staff, label: dictionary.nav.staff }] : []),
   ];
@@ -88,15 +89,20 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 }
 
 /** Parish setup links for a parish admin. Missing parishes stay a 404 from the page, not the shell. */
-async function parishLinks(): Promise<{ staff: string | null; parish: string | null }> {
+async function parishLinks(): Promise<{
+  staff: string | null;
+  parish: string | null;
+  people: string | null;
+}> {
+  const empty = { staff: null, parish: null, people: null };
   const host = await getHostContext();
-  if (host.area !== "parish" || !host.slug) return { staff: null, parish: null };
+  if (host.area !== "parish" || !host.slug) return empty;
   const parish = await lookupParish(host.slug);
-  if (!parish) return { staff: null, parish: null };
+  if (!parish) return empty;
   const auth = await getAuthClaims();
-  if (!auth) return { staff: null, parish: null };
+  if (!auth) return empty;
   const membership = await loadMembership(auth.id, parish.id);
-  if (!membership) return { staff: null, parish: null };
+  if (!membership) return empty;
   const ctx: TenantContext = {
     tenant: parish,
     user: { id: auth.id, email: auth.email, locale: "en" },
@@ -104,6 +110,9 @@ async function parishLinks(): Promise<{ staff: string | null; parish: string | n
     groupIds: membership.role === "parish_admin" ? "ALL" : membership.groupIds,
     support: null,
   };
-  if (!can(ctx, "manage_parish")) return { staff: null, parish: null };
-  return { staff: "/staff", parish: "/settings" };
+  return {
+    staff: can(ctx, "manage_parish") ? "/staff" : null,
+    parish: can(ctx, "manage_parish") ? "/settings" : null,
+    people: can(ctx, "view_participants") ? "/participants" : null,
+  };
 }

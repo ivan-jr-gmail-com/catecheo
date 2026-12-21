@@ -1,12 +1,20 @@
 import type { TenantContext } from "./tenant.ts";
 
 /** App-level permissions (D-037). Tenant isolation stays in the database. */
-export type AuthzAction = "invite_staff" | "manage_parish";
+export type AuthzAction =
+  | "invite_staff"
+  | "manage_parish"
+  | "view_participants"
+  | "enroll_participant";
 
 export function can(ctx: TenantContext, action: AuthzAction): boolean {
   if (ctx.support) return false;
   if (ctx.tenant.status !== "active") return false;
   if (!ctx.user || !ctx.membership) return false;
+  if (action === "view_participants") return true;
+  if (action === "enroll_participant") {
+    return ctx.membership.role === "parish_admin" || ctx.membership.role === "coordinator";
+  }
   if (action === "invite_staff" || action === "manage_parish") {
     return ctx.membership.role === "parish_admin";
   }
