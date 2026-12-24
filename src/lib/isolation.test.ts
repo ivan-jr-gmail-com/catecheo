@@ -23,10 +23,19 @@ import {
 import {
   addParticipant,
   enrollParticipant,
+  findParticipant,
+  saveParticipantPhotoPath,
   searchParticipants,
   updateEnrollment,
   updateParticipant,
 } from "./participant-store.ts";
+import {
+  readPastoralRecord,
+  readSacramentRecord,
+  savePastoralRecord,
+  saveSacramentRecord,
+} from "./participant-record-store.ts";
+import { emptyPastoral } from "./participant-record.ts";
 import { withPublicTenant, withTenant, withUser } from "./tenant-session.ts";
 
 loadEnvFile(".env.local");
@@ -97,6 +106,8 @@ test("the runtime login cannot read tables outside the wrapper", async () => {
   await assert.rejects(app`select tenant_id from tenant.groups`);
   await assert.rejects(app`select id from tenant.participants`);
   await assert.rejects(app`select id from tenant.enrollments`);
+  await assert.rejects(app`select participant_id from tenant.participant_sacraments`);
+  await assert.rejects(app`select participant_id from tenant.participant_pastoral`);
   await assert.rejects(app`select id from public.audit_events`);
   await assert.rejects(app`select user_id from public.platform_admins`);
   const notAdmin = await app<{ ok: boolean }[]>`select app.am_platform_admin() as ok`;
@@ -778,11 +789,73 @@ test("a person stays in one parish and each cycle is a separate enrollment", asy
       afterEdit[0]?.enrollments.find((enrollment) => enrollment.id === firstEnrollment.id)?.status,
       "inactive",
     );
+    const sacramentsSaved = await withTenant(app, admin, (tx) =>
+      saveSacramentRecord(
+        tx,
+        id,
+        {
+          isBaptized: true,
+          baptismType: "catholic",
+          baptismDenomination: "",
+          baptismDate: "1984-04-22",
+          baptismParish: "St. Example",
+          baptismProofStatus: "certificate",
+          hasFirstCommunion: true,
+          hasConfirmation: false,
+        },
+        "ALL",
+      ),
+    );
+    assert.equal(sacramentsSaved, true);
+    const pastoralSaved = await withTenant(app, admin, (tx) =>
+      savePastoralRecord(tx, id, { ...emptyPastoral, maritalStatus: "married", spouseName: "Luis" }, "ALL"),
+    );
+    assert.equal(pastoralSaved, true);
+    const savedRecords = await withTenant(app, admin, async (tx) => ({
+      sacraments: await readSacramentRecord(tx, id),
+      pastoral: await readPastoralRecord(tx, id),
+    }));
+    assert.equal(savedRecords.sacraments.baptismParish, "St. Example");
+    assert.equal(savedRecords.pastoral.spouseName, "Luis");
+    const photoSaved = await withTenant(app, admin, (tx) =>
+      saveParticipantPhotoPath(tx, {
+        id,
+        photoPath: `tenants/${parishA.id}/participants/${id}/photo.jpg`,
+        groupIds: "ALL",
+      }),
+    );
+    assert.equal(photoSaved, true);
+    const withPhoto = await withTenant(app, admin, (tx) => findParticipant(tx, id, "ALL"));
+    assert.equal(withPhoto?.photoPath, `tenants/${parishA.id}/participants/${id}/photo.jpg`);
     const otherParish = await withTenant(
       app,
       { tenantId: parishB.id, userId: adminId, role: "parish_admin" },
       async (tx) => ({
         people: await searchParticipants(tx, { query: "Anita", pattern: "%Anita%", groupIds: "ALL" }),
+        sacraments: await readSacramentRecord(tx, id),
+        pastoral: await readPastoralRecord(tx, id),
+        sacramentsSaved: await saveSacramentRecord(
+          tx,
+          id,
+          {
+            isBaptized: false,
+            baptismType: "none",
+            baptismDenomination: "",
+            baptismDate: "",
+            baptismParish: "",
+            baptismProofStatus: "none",
+            hasFirstCommunion: false,
+            hasConfirmation: false,
+          },
+          "ALL",
+        ),
+        pastoralSaved: await savePastoralRecord(tx, id, emptyPastoral, "ALL"),
+        photoSaved: await saveParticipantPhotoPath(tx, {
+          id,
+          photoPath: "tenants/other/participants/other/photo.jpg",
+          groupIds: "ALL",
+        }),
+        person: await findParticipant(tx, id, "ALL"),
         renamed: await updateParticipant(tx, {
           id,
           firstName: "Other",
@@ -798,10 +871,23 @@ test("a person stays in one parish and each cycle is a separate enrollment", asy
     );
     assert.equal(otherParish.people.length, 0);
     assert.equal(otherParish.renamed, false);
+    assert.equal(otherParish.sacraments.baptismParish, "");
+    assert.equal(otherParish.sacramentsSaved, false);
+    assert.equal(otherParish.pastoral.spouseName, "");
+    assert.equal(otherParish.pastoralSaved, false);
+    assert.equal(otherParish.photoSaved, false);
+    assert.equal(otherParish.person, null);
     const audits = await owner<{ action: string }[]>`
       select action from public.audit_events
       where tenant_id = ${parishA.id}
-        and action in ('participant.created', 'participant.updated', 'enrollment.created', 'enrollment.updated')
+        and action in (
+          'participant.created',
+          'participant.updated',
+          'participant.sacraments_saved',
+          'participant.pastoral_saved',
+          'enrollment.created',
+          'enrollment.updated'
+        )
       order by action
     `;
     assert.deepEqual(
@@ -811,12 +897,16 @@ test("a person stays in one parish and each cycle is a separate enrollment", asy
         "enrollment.created",
         "enrollment.updated",
         "participant.created",
+        "participant.pastoral_saved",
+        "participant.sacraments_saved",
         "participant.updated",
       ],
     );
   } finally {
     for (const parishId of [parishA.id, parishB.id]) {
       await owner`delete from public.audit_events where tenant_id = ${parishId}`;
+      await owner`delete from tenant.participant_sacraments where tenant_id = ${parishId}`;
+      await owner`delete from tenant.participant_pastoral where tenant_id = ${parishId}`;
       await owner`delete from tenant.enrollments where tenant_id = ${parishId}`;
       await owner`delete from tenant.participants where tenant_id = ${parishId}`;
       await owner`delete from tenant.group_assignments where tenant_id = ${parishId}`;

@@ -54,4 +54,6 @@ test("a catechist can see people and cannot enroll them", () => {
   assert.equal(can(ctx("catechist"), "enroll_participant"), false);
   assert.equal(can(ctx("coordinator"), "enroll_participant"), true);
   assert.equal(can(ctx("parish_admin"), "enroll_participant"), true);
+  assert.equal(can(ctx("catechist"), "edit_records"), false);
+  assert.equal(can(ctx("coordinator"), "edit_records"), true);
 });

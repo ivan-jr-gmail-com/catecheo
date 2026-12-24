@@ -20,6 +20,8 @@ export type ParticipantRow = {
   phone: string;
   language: "en" | "es";
   birthDate: string;
+  photoPath: string;
+  updatedAt: string;
   enrollments: EnrollmentRow[];
 };
 
@@ -32,6 +34,8 @@ type FlatRow = {
   phone: string;
   preferred_language: "en" | "es";
   date_of_birth: Date | string | null;
+  photo_path: string;
+  updated_at: Date | string;
   enrollment_id: string;
   cycle_id: string;
   cycle_name: string;
@@ -64,6 +68,8 @@ export async function searchParticipants(
       p.phone,
       p.preferred_language,
       p.date_of_birth,
+      p.photo_path,
+      p.updated_at,
       e.id as enrollment_id,
       e.cycle_id,
       c.name as cycle_name,
@@ -284,6 +290,8 @@ function groupRows(rows: FlatRow[]): ParticipantRow[] {
       phone: row.phone,
       language: row.preferred_language,
       birthDate: birthOf(row.date_of_birth),
+      photoPath: row.photo_path,
+      updatedAt: stampOf(row.updated_at),
       enrollments: [],
     };
     person.enrollments.push({
@@ -299,10 +307,84 @@ function groupRows(rows: FlatRow[]): ParticipantRow[] {
   return [...people.values()];
 }
 
+export async function findParticipant(
+  tx: TransactionSql,
+  participantId: string,
+  groupIds: string[] | "ALL",
+): Promise<ParticipantRow | null> {
+  if (groupIds !== "ALL" && groupIds.length === 0) return null;
+  const groupFilter =
+    groupIds === "ALL" ? tx`true` : tx`e.group_id = any(${groupIds}::uuid[])`;
+  const rows = await tx<FlatRow[]>`
+    select
+      p.id,
+      p.first_name,
+      p.last_name,
+      p.preferred_name,
+      p.email,
+      p.phone,
+      p.preferred_language,
+      p.date_of_birth,
+      p.photo_path,
+      p.updated_at,
+      e.id as enrollment_id,
+      e.cycle_id,
+      c.name as cycle_name,
+      e.group_id,
+      g.name as group_name,
+      e.status
+    from tenant.participants as p
+    join tenant.enrollments as e
+      on e.tenant_id = p.tenant_id and e.participant_id = p.id
+    join tenant.cycles as c
+      on c.tenant_id = e.tenant_id and c.id = e.cycle_id
+    join tenant.groups as g
+      on g.tenant_id = e.tenant_id and g.id = e.group_id
+    where p.id = ${participantId}
+      and ${groupFilter}
+    order by c.start_date, e.id
+  `;
+  return groupRows(rows)[0] ?? null;
+}
+
+export async function saveParticipantPhotoPath(
+  tx: TransactionSql,
+  input: { id: string; photoPath: string; groupIds: string[] | "ALL" },
+): Promise<boolean> {
+  if (input.groupIds !== "ALL" && input.groupIds.length === 0) return false;
+  const visible =
+    input.groupIds === "ALL"
+      ? tx`true`
+      : tx`exists (
+          select 1 from tenant.enrollments as e
+          where e.tenant_id = tenant.participants.tenant_id
+            and e.participant_id = tenant.participants.id
+            and e.group_id = any(${input.groupIds}::uuid[])
+        )`;
+  const rows = await tx<{ id: string }[]>`
+    update tenant.participants
+    set photo_path = ${input.photoPath}
+    where id = ${input.id}
+      and ${visible}
+    returning id
+  `;
+  if (!rows[0]) return false;
+  await tx`
+    insert into public.audit_events (action, entity, entity_id, metadata)
+    values ('participant.photo_saved', 'participant', ${input.id}, ${tx.json({})})
+  `;
+  return true;
+}
+
 function birthOf(value: Date | string | null): string {
   if (!value) return "";
   if (value instanceof Date) return value.toISOString().slice(0, 10);
   return String(value).slice(0, 10);
+}
+
+function stampOf(value: Date | string): string {
+  if (value instanceof Date) return value.toISOString();
+  return String(value);
 }
 
 function uniqueViolation(error: unknown): boolean {
