@@ -206,6 +206,7 @@
     "body": "Busca por nombre en todos los ciclos. La persona permanece en el registro de la parroquia, y cada año es una inscripción en un grupo.",
     "search": "Buscar",
     "query": "Nombre",
+    "allLanguages": "Todos los idiomas",
     "empty": "Nadie coincide.",
     "addTitle": "Añadir una persona",
     "firstName": "Nombre",
@@ -232,6 +233,16 @@
     "tabSacramental": "Sacramental",
     "tabPastoral": "Pastoral",
     "tabEnrollment": "Inscripción",
+    "tabDocuments": "Documentos",
+    "documentsTitle": "Documentos",
+    "documentType": "Tipo de documento",
+    "documentFile": "Archivo",
+    "documentHint": "PDF, JPEG o PNG, hasta 5 MB.",
+    "saveDocument": "Guardar documento",
+    "documentSaved": "Documento guardado.",
+    "documentInvalid": "Usa un PDF, JPEG o PNG de hasta 5 MB.",
+    "documentsEmpty": "Todavía no hay documentos.",
+    "downloadDocument": "Descargar",
     "addPhoto": "Agregar una foto",
     "changePhoto": "Cambiar foto",
     "savePhoto": "Guardar foto",
@@ -316,6 +327,11 @@
       "none": "Ninguna",
       "pending": "Pendiente",
       "granted": "Concedida"
+    },
+    "documentTypes": {
+      "baptism_cert": "Certificado de bautismo",
+      "marriage_doc": "Documento de matrimonio",
+      "other": "Otro"
     },
     "reviews": {
       "not_reviewed": "Sin revisar",

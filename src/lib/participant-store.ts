@@ -46,7 +46,12 @@ type FlatRow = {
 
 export async function searchParticipants(
   tx: TransactionSql,
-  input: { query: string; pattern: string | null; groupIds: string[] | "ALL" },
+  input: {
+    query: string;
+    pattern: string | null;
+    groupIds: string[] | "ALL";
+    language?: "en" | "es" | null;
+  },
 ): Promise<ParticipantRow[]> {
   if (input.groupIds !== "ALL" && input.groupIds.length === 0) return [];
   const groupFilter =
@@ -57,6 +62,9 @@ export async function searchParticipants(
         or p.last_name ilike ${input.pattern} escape '\\'
         or p.preferred_name ilike ${input.pattern} escape '\\'
       )`
+    : tx`true`;
+  const languageFilter = input.language
+    ? tx`p.preferred_language = ${input.language}`
     : tx`true`;
   const rows = await tx<FlatRow[]>`
     select
@@ -85,6 +93,7 @@ export async function searchParticipants(
       on g.tenant_id = e.tenant_id and g.id = e.group_id
     where ${groupFilter}
       and ${nameFilter}
+      and ${languageFilter}
     order by p.last_name, p.first_name, c.start_date, e.id
     limit 200
   `;

@@ -206,6 +206,7 @@
     "body": "Search by name across every cycle. A person stays on the parish record, and each year is an enrollment in one group.",
     "search": "Search",
     "query": "Name",
+    "allLanguages": "All languages",
     "empty": "No one matches.",
     "addTitle": "Add a person",
     "firstName": "First name",
@@ -232,6 +233,16 @@
     "tabSacramental": "Sacramental",
     "tabPastoral": "Pastoral",
     "tabEnrollment": "Enrollment",
+    "tabDocuments": "Documents",
+    "documentsTitle": "Documents",
+    "documentType": "Document type",
+    "documentFile": "File",
+    "documentHint": "PDF, JPEG, or PNG, up to 5 MB.",
+    "saveDocument": "Save document",
+    "documentSaved": "Document saved.",
+    "documentInvalid": "Use a PDF, JPEG, or PNG up to 5 MB.",
+    "documentsEmpty": "No documents yet.",
+    "downloadDocument": "Download",
     "addPhoto": "Add a photo",
     "changePhoto": "Change photo",
     "savePhoto": "Save photo",
@@ -316,6 +327,11 @@
       "none": "None",
       "pending": "Pending",
       "granted": "Granted"
+    },
+    "documentTypes": {
+      "baptism_cert": "Baptism certificate",
+      "marriage_doc": "Marriage document",
+      "other": "Other"
     },
     "reviews": {
       "not_reviewed": "Not reviewed",

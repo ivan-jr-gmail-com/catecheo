@@ -13,6 +13,7 @@ type Copy = ReturnType<typeof getDictionary>["people"];
 export function RecordForms({
   participantId,
   query,
+  language,
   sacraments,
   pastoral,
   copy,
@@ -20,6 +21,7 @@ export function RecordForms({
 }: {
   participantId: string;
   query: string;
+  language: "" | "en" | "es";
   sacraments: SacramentRecord;
   pastoral: PastoralRecord;
   copy: Copy;
@@ -32,6 +34,7 @@ export function RecordForms({
         <input type="hidden" name="participant_id" value={participantId} />
         <input type="hidden" name="tab" value="sacramental" />
         <input type="hidden" name="q" value={query} />
+        <input type="hidden" name="lang" value={language} />
         <label className="flex min-h-11 items-center gap-3 text-base">
           <input type="checkbox" name="is_baptized" defaultChecked={sacraments.isBaptized} className="size-5" />
           {copy.isBaptized}
@@ -77,6 +80,7 @@ export function RecordForms({
         <input type="hidden" name="participant_id" value={participantId} />
         <input type="hidden" name="tab" value="pastoral" />
         <input type="hidden" name="q" value={query} />
+        <input type="hidden" name="lang" value={language} />
         <Field label={copy.maritalStatus} htmlFor="marital_status">
           <select name="marital_status" className={selectClass} defaultValue={pastoral.maritalStatus}>
             {Object.entries(copy.maritalStatuses).map(([value, label]) => (

@@ -17,7 +17,9 @@ import {
   updateParticipant,
 } from "@/lib/participant-store";
 import { detectPhoto, photoObjectPath, photoPathMatches } from "@/lib/participant-photo";
-import { removeParticipantPhoto, uploadParticipantPhoto } from "@/lib/participant-photo-storage";
+import { removeParticipantPhoto, uploadParticipantFile, uploadParticipantPhoto } from "@/lib/participant-photo-storage";
+import { detectDocument, documentObjectPath, parseDocumentName, parseDocumentType } from "@/lib/participant-document";
+import { saveDocument } from "@/lib/participant-document-store";
 import { savePastoralRecord, saveSacramentRecord } from "@/lib/participant-record-store";
 import {
   parseAnnulment,
@@ -39,6 +41,7 @@ import {
   parseParticipantLanguage,
   parseParticipantName,
   parseParticipantPhone,
+  parseLanguageFilter,
   parseParticipantSearch,
   parseRequiredEnrollmentStatus,
 } from "@/lib/participant";
@@ -223,6 +226,47 @@ export async function savePhoto(formData: FormData) {
   redirect(back("photo=1"));
 }
 
+export async function saveDocumentFile(formData: FormData) {
+  const ctx = await requireRecords();
+  const requestHost = (await headers()).get("host");
+  const back = (query: string) => backTo(requestHost, ctx.tenant.slug, formData, query);
+  const participantId = text(formData, "participant_id");
+  const type = parseDocumentType(text(formData, "document_type"));
+  const file = formData.get("document");
+  if (!UUID.test(participantId) || !type || !(file instanceof File) || file.size === 0) {
+    redirect(back("error=document"));
+  }
+  const fileName = parseDocumentName(file.name);
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const kind = detectDocument(bytes);
+  if (!fileName || !kind) redirect(back("error=document"));
+  const person = await withTenant(sessionOf(ctx), (tx) =>
+    findParticipant(tx, participantId, ctx.groupIds),
+  );
+  if (!person) redirect(back("error=invalid"));
+  const documentId = crypto.randomUUID();
+  const path = documentObjectPath(ctx.tenant.id, participantId, documentId, kind.ext);
+  const uploaded = await uploadParticipantFile(path, bytes, kind.contentType);
+  if (!uploaded) redirect(back("error=document"));
+  const saved = await withTenant(sessionOf(ctx), (tx) =>
+    saveDocument(tx, {
+      id: documentId,
+      participantId,
+      type,
+      fileName,
+      storagePath: path,
+      contentType: kind.contentType,
+      sizeBytes: bytes.length,
+      groupIds: ctx.groupIds,
+    }),
+  );
+  if (!saved) {
+    await removeParticipantPhoto(path);
+    redirect(back("error=invalid"));
+  }
+  redirect(back("document=1"));
+}
+
 export async function saveEnrollment(formData: FormData) {
   const ctx = await requireEnroller();
   const requestHost = (await headers()).get("host");
@@ -360,11 +404,13 @@ function checked(formData: FormData, name: string): boolean {
 
 function backTo(requestHost: string | null, slug: string, formData: FormData, query: string): string {
   const search = parseParticipantSearch(text(formData, "q"));
+  const language = parseLanguageFilter(text(formData, "lang"));
   const person = text(formData, "participant_id") || text(formData, "edit");
   const tab = text(formData, "tab");
   const params = new URLSearchParams(query);
   if (search) params.set("q", search);
-  if (tab === "profile" || tab === "sacramental" || tab === "pastoral" || tab === "enrollment") {
+  if (language) params.set("lang", language);
+  if (tab === "profile" || tab === "sacramental" || tab === "pastoral" || tab === "enrollment" || tab === "documents") {
     params.set("tab", tab);
   }
   if (text(formData, "editing") === "1") params.set("edit", "1");

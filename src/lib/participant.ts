@@ -30,6 +30,19 @@ export function participantSearchPattern(query: string): string | null {
   return `%${query.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
 }
 
+/** Empty means every language. Anything other than en or es is ignored. */
+export function parseLanguageFilter(value: string): "" | "en" | "es" {
+  return value === "en" || value === "es" ? value : "";
+}
+
+export function participantsListSearch(query: string, language: "" | "en" | "es"): string {
+  const params = new URLSearchParams();
+  if (query) params.set("q", query);
+  if (language) params.set("lang", language);
+  const text = params.toString();
+  return text ? `?${text}` : "";
+}
+
 export function parseEnrollmentStatus(value: string): EnrollmentStatus | null {
   const text = value.trim();
   if (!text) return "active";

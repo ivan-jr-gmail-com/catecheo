@@ -6,8 +6,10 @@ import {
   parseBirthDate,
   parseEnrollmentStatus,
   parseRequiredEnrollmentStatus,
+  parseLanguageFilter,
   parseParticipantSearch,
   participantSearchPattern,
+  participantsListSearch,
 } from "./participant.ts";
 import type { TenantContext } from "./tenant.ts";
 
@@ -34,6 +36,12 @@ test("a name search is trimmed and wildcards stay literal", () => {
   assert.equal(parseParticipantSearch("a\u0000"), null);
   assert.equal(participantSearchPattern("100%"), "%100\\%%");
   assert.equal(participantSearchPattern(""), null);
+  assert.equal(parseLanguageFilter("es"), "es");
+  assert.equal(parseLanguageFilter("en"), "en");
+  assert.equal(parseLanguageFilter(""), "");
+  assert.equal(parseLanguageFilter("fr"), "");
+  assert.equal(participantsListSearch("Ana", "es"), "?q=Ana&lang=es");
+  assert.equal(participantsListSearch("", ""), "");
 });
 
 test("a birth date can be before 2000 and cannot be in the future", () => {

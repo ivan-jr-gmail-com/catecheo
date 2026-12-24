@@ -16,10 +16,12 @@ import { groupLabel } from "@/lib/invitation";
 import {
   addEnrollment,
   saveEnrollment,
+  saveDocumentFile,
   savePerson,
   savePhoto,
 } from "@/lib/participant-actions";
-import { parseParticipantSearch } from "@/lib/participant";
+import { parseLanguageFilter, parseParticipantSearch, participantsListSearch } from "@/lib/participant";
+import { listDocuments } from "@/lib/participant-document-store";
 import { emptyPastoral, emptySacraments } from "@/lib/participant-record";
 import { readPastoralRecord, readSacramentRecord } from "@/lib/participant-record-store";
 import { findParticipant } from "@/lib/participant-store";
@@ -33,7 +35,7 @@ const selectClass =
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-const TABS = ["profile", "sacramental", "pastoral", "enrollment"] as const;
+const TABS = ["profile", "sacramental", "pastoral", "enrollment", "documents"] as const;
 type Tab = (typeof TABS)[number];
 
 export default async function ParticipantPage({
@@ -43,6 +45,7 @@ export default async function ParticipantPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{
     q?: string;
+    lang?: string;
     tab?: string;
     edit?: string;
     error?: string;
@@ -53,6 +56,7 @@ export default async function ParticipantPage({
     sacraments?: string;
     pastoral?: string;
     photo?: string;
+    document?: string;
   }>;
 }) {
   const host = await getHostContext();
@@ -74,11 +78,15 @@ export default async function ParticipantPage({
   if (!UUID.test(id)) notFound();
   const queryParams = await searchParams;
   const query = parseParticipantSearch(queryParams.q ?? "") ?? "";
+  const language = parseLanguageFilter(queryParams.lang ?? "");
+  const listSearch = participantsListSearch(query, language);
   const canEdit = can(ctx, "enroll_participant");
   const canEditRecords = can(ctx, "edit_records");
   const requested = TABS.includes(queryParams.tab as Tab) ? (queryParams.tab as Tab) : "profile";
   const tab: Tab =
-    (requested === "sacramental" || requested === "pastoral") && !canEditRecords ? "profile" : requested;
+    (requested === "sacramental" || requested === "pastoral" || requested === "documents") && !canEditRecords
+      ? "profile"
+      : requested;
   const editing = canEdit && queryParams.edit === "1" && tab === "profile";
   const session = { tenantId: ctx.tenant.id, userId: ctx.user.id, role: ctx.membership.role };
   const data = await withTenant(session, async (tx) => {
@@ -90,6 +98,7 @@ export default async function ParticipantPage({
       groups: await listGroups(tx),
       sacraments: canEditRecords ? await readSacramentRecord(tx, person.id) : null,
       pastoral: canEditRecords ? await readPastoralRecord(tx, person.id) : null,
+      documents: canEditRecords ? await listDocuments(tx, person.id, ctx.groupIds) : [],
     };
   });
   if (!data) notFound();
@@ -101,7 +110,7 @@ export default async function ParticipantPage({
     return ctx.groupIds === "ALL" || ctx.groupIds.includes(group.id);
   });
   const ready = cycles.length > 0 && groups.length > 0;
-  const listHref = query ? `/participants?q=${encodeURIComponent(query)}` : "/participants";
+  const listHref = `/participants${listSearch}`;
   const fullName = `${person.firstName} ${person.lastName}`;
 
   return (
@@ -144,6 +153,7 @@ export default async function ParticipantPage({
           <input type="hidden" name="participant_id" value={person.id} />
           <input type="hidden" name="tab" value={tab} />
           <input type="hidden" name="q" value={query} />
+          <input type="hidden" name="lang" value={language} />
           <Field label={person.photoPath ? copy.changePhoto : copy.addPhoto} htmlFor="photo" hint={copy.photoHint}>
             <Input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required />
           </Field>
@@ -159,21 +169,28 @@ export default async function ParticipantPage({
       {queryParams.enrollment === "1" ? <p className="text-base" role="status">{copy.enrollmentUpdated}</p> : null}
       {queryParams.sacraments === "1" ? <p className="text-base" role="status">{copy.sacramentsSaved}</p> : null}
       {queryParams.pastoral === "1" ? <p className="text-base" role="status">{copy.pastoralSaved}</p> : null}
+      {queryParams.document === "1" ? <p className="text-base" role="status">{copy.documentSaved}</p> : null}
       {queryParams.error === "invalid" ? (
         <p className="text-base text-destructive" role="alert">{copy.invalid}</p>
       ) : null}
       {queryParams.error === "photo" ? (
         <p className="text-base text-destructive" role="alert">{copy.photoInvalid}</p>
       ) : null}
+      {queryParams.error === "document" ? (
+        <p className="text-base text-destructive" role="alert">{copy.documentInvalid}</p>
+      ) : null}
       <nav className="flex flex-wrap gap-4 border-b" aria-label={copy.sections}>
-        <TabLink href={personHref(person.id, query, "profile")} active={tab === "profile"}>{copy.tabProfile}</TabLink>
+        <TabLink href={personHref(person.id, query, language, "profile")} active={tab === "profile"}>{copy.tabProfile}</TabLink>
         {canEditRecords ? (
-          <TabLink href={personHref(person.id, query, "sacramental")} active={tab === "sacramental"}>{copy.tabSacramental}</TabLink>
+          <TabLink href={personHref(person.id, query, language, "sacramental")} active={tab === "sacramental"}>{copy.tabSacramental}</TabLink>
         ) : null}
         {canEditRecords ? (
-          <TabLink href={personHref(person.id, query, "pastoral")} active={tab === "pastoral"}>{copy.tabPastoral}</TabLink>
+          <TabLink href={personHref(person.id, query, language, "pastoral")} active={tab === "pastoral"}>{copy.tabPastoral}</TabLink>
         ) : null}
-        <TabLink href={personHref(person.id, query, "enrollment")} active={tab === "enrollment"}>{copy.tabEnrollment}</TabLink>
+        <TabLink href={personHref(person.id, query, language, "enrollment")} active={tab === "enrollment"}>{copy.tabEnrollment}</TabLink>
+        {canEditRecords ? (
+          <TabLink href={personHref(person.id, query, language, "documents")} active={tab === "documents"}>{copy.tabDocuments}</TabLink>
+        ) : null}
       </nav>
       {tab === "profile" ? (
         editing ? (
@@ -182,6 +199,7 @@ export default async function ParticipantPage({
             <input type="hidden" name="participant_id" value={person.id} />
             <input type="hidden" name="tab" value="profile" />
             <input type="hidden" name="q" value={query} />
+            <input type="hidden" name="lang" value={language} />
             <Field label={copy.firstName} htmlFor="edit_first_name">
               <Input name="first_name" defaultValue={person.firstName} required maxLength={80} />
             </Field>
@@ -209,7 +227,7 @@ export default async function ParticipantPage({
             <div className="flex flex-wrap gap-3">
               <Button type="submit">{copy.saveEdit}</Button>
               <Button asChild variant="outline">
-                <Link href={personHref(person.id, query, "profile")}>{copy.cancel}</Link>
+                <Link href={personHref(person.id, query, language, "profile")}>{copy.cancel}</Link>
               </Button>
             </div>
           </form>
@@ -218,7 +236,7 @@ export default async function ParticipantPage({
             {canEdit ? (
               <div>
                 <Button asChild variant="outline">
-                  <Link href={personHref(person.id, query, "profile", true)}>{copy.edit}</Link>
+                  <Link href={personHref(person.id, query, language, "profile", true)}>{copy.edit}</Link>
                 </Button>
               </div>
             ) : null}
@@ -248,6 +266,7 @@ export default async function ParticipantPage({
         <RecordForms
           participantId={person.id}
           query={query}
+          language={language}
           sacraments={data.sacraments}
           pastoral={data.pastoral ?? emptyPastoral}
           copy={copy}
@@ -258,11 +277,51 @@ export default async function ParticipantPage({
         <RecordForms
           participantId={person.id}
           query={query}
+          language={language}
           sacraments={data.sacraments ?? emptySacraments}
           pastoral={data.pastoral}
           copy={copy}
           section="pastoral"
         />
+      ) : null}
+      {tab === "documents" ? (
+        <div className="flex flex-col gap-6">
+          <form action={saveDocumentFile} className="flex max-w-md flex-col gap-4">
+            <h2 className="text-lg font-semibold tracking-tight">{copy.documentsTitle}</h2>
+            <input type="hidden" name="participant_id" value={person.id} />
+            <input type="hidden" name="tab" value="documents" />
+            <input type="hidden" name="q" value={query} />
+            <input type="hidden" name="lang" value={language} />
+            <Field label={copy.documentType} htmlFor="document_type">
+              <select id="document_type" name="document_type" className={selectClass} defaultValue="other">
+                {Object.entries(copy.documentTypes).map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label={copy.documentFile} htmlFor="document" hint={copy.documentHint}>
+              <Input id="document" name="document" type="file" accept="application/pdf,image/jpeg,image/png" required />
+            </Field>
+            <Button type="submit">{copy.saveDocument}</Button>
+          </form>
+          {data.documents.length === 0 ? (
+            <p className="text-base text-muted-foreground">{copy.documentsEmpty}</p>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {data.documents.map((document) => (
+                <li key={document.id} className="flex flex-col gap-1 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-base font-semibold">{document.fileName}</p>
+                    <p className="text-sm text-muted-foreground">{copy.documentTypes[document.type]}</p>
+                  </div>
+                  <Button asChild variant="outline">
+                    <a href={`/participants/${person.id}/documents/${document.id}`}>{copy.downloadDocument}</a>
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       ) : null}
       {tab === "enrollment" ? (
         <div className="flex flex-col gap-4">
@@ -279,6 +338,7 @@ export default async function ParticipantPage({
                     <input type="hidden" name="enrollment_id" value={enrollment.id} />
                     <input type="hidden" name="tab" value="enrollment" />
                     <input type="hidden" name="q" value={query} />
+                    <input type="hidden" name="lang" value={language} />
                     <p className="text-base text-muted-foreground sm:col-span-2">{copy.enrollmentHint}</p>
                     <select name="group_id" className={selectClass} defaultValue={enrollment.groupId} aria-label={copy.group}>
                       {groups.some((group) => group.id === enrollment.groupId) ? null : (
@@ -304,6 +364,7 @@ export default async function ParticipantPage({
               <input type="hidden" name="participant_id" value={person.id} />
               <input type="hidden" name="tab" value="enrollment" />
               <input type="hidden" name="q" value={query} />
+              <input type="hidden" name="lang" value={language} />
               <select name="cycle_id" className={selectClass} defaultValue={cycles.find((cycle) => cycle.isCurrent)?.id ?? cycles[0]?.id} aria-label={copy.cycle}>
                 {cycles.map((cycle) => (
                   <option key={cycle.id} value={cycle.id}>{cycle.name}</option>
@@ -353,9 +414,8 @@ function Detail({ label, value }: { label: string; value: string }) {
   );
 }
 
-function personHref(id: string, query: string, tab: Tab, edit = false): string {
-  const params = new URLSearchParams();
-  if (query) params.set("q", query);
+function personHref(id: string, query: string, language: "" | "en" | "es", tab: Tab, edit = false): string {
+  const params = new URLSearchParams(participantsListSearch(query, language).replace(/^\?/, ""));
   if (tab !== "profile") params.set("tab", tab);
   if (edit) params.set("edit", "1");
   const search = params.toString();

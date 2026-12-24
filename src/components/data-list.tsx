@@ -39,7 +39,7 @@ export function DataList<Row>({
 
   return (
     <>
-      <div className="grid gap-3 md:hidden">
+      <div className="grid gap-3 lg:hidden">
         {rows.map((row) => (
           <Card key={getRowKey(row)} className="gap-3 py-4">
             <CardHeader className="px-4">
@@ -56,7 +56,7 @@ export function DataList<Row>({
                     <dt className="text-sm text-muted-foreground">
                       {column.header}
                     </dt>
-                    <dd className="text-base">{column.cell(row)}</dd>
+                    <dd className="min-w-0 break-words text-base">{column.cell(row)}</dd>
                   </div>
                 ))}
               </dl>
@@ -64,7 +64,7 @@ export function DataList<Row>({
           </Card>
         ))}
       </div>
-      <div className="hidden md:block">
+      <div className="hidden overflow-x-auto lg:block">
         <table className="w-full border-collapse text-left text-base">
           <caption className="sr-only">{caption}</caption>
           <thead>
@@ -84,7 +84,7 @@ export function DataList<Row>({
             {rows.map((row) => (
               <tr key={getRowKey(row)} className="border-b">
                 {columns.map((column) => (
-                  <td key={column.id} className="px-3 py-3 align-top">
+                  <td key={column.id} className="min-w-0 break-words px-3 py-3 align-top">
                     {column.cell(row)}
                   </td>
                 ))}

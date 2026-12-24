@@ -35,6 +35,7 @@ import {
   savePastoralRecord,
   saveSacramentRecord,
 } from "./participant-record-store.ts";
+import { listDocuments, saveDocument } from "./participant-document-store.ts";
 import { emptyPastoral } from "./participant-record.ts";
 import { withPublicTenant, withTenant, withUser } from "./tenant-session.ts";
 
@@ -108,6 +109,7 @@ test("the runtime login cannot read tables outside the wrapper", async () => {
   await assert.rejects(app`select id from tenant.enrollments`);
   await assert.rejects(app`select participant_id from tenant.participant_sacraments`);
   await assert.rejects(app`select participant_id from tenant.participant_pastoral`);
+  await assert.rejects(app`select id from tenant.documents`);
   await assert.rejects(app`select id from public.audit_events`);
   await assert.rejects(app`select user_id from public.platform_admins`);
   const notAdmin = await app<{ ok: boolean }[]>`select app.am_platform_admin() as ok`;
@@ -729,6 +731,14 @@ test("a person stays in one parish and each cycle is a separate enrollment", asy
       searchParticipants(tx, { query: "Ana", pattern: "%Ana%", groupIds: "ALL" }),
     );
     assert.equal(found.length, 1);
+    const englishOnly = await withTenant(app, admin, (tx) =>
+      searchParticipants(tx, { query: "", pattern: null, groupIds: "ALL", language: "en" }),
+    );
+    const spanishOnly = await withTenant(app, admin, (tx) =>
+      searchParticipants(tx, { query: "", pattern: null, groupIds: "ALL", language: "es" }),
+    );
+    assert.equal(englishOnly.length, 1);
+    assert.equal(spanishOnly.length, 0);
     assert.equal(found[0]?.enrollments.length, 2);
     assert.deepEqual(
       found[0]?.enrollments.map((enrollment) => enrollment.cycleName).sort(),
@@ -785,6 +795,11 @@ test("a person stays in one parish and each cycle is a separate enrollment", asy
     );
     assert.equal(afterEdit[0]?.preferredName, "Anita");
     assert.equal(afterEdit[0]?.email, "anita@catecheo.test");
+    assert.equal(afterEdit[0]?.language, "es");
+    const spanishAfterEdit = await withTenant(app, admin, (tx) =>
+      searchParticipants(tx, { query: "", pattern: null, groupIds: "ALL", language: "es" }),
+    );
+    assert.equal(spanishAfterEdit.length, 1);
     assert.equal(
       afterEdit[0]?.enrollments.find((enrollment) => enrollment.id === firstEnrollment.id)?.status,
       "inactive",
@@ -827,6 +842,22 @@ test("a person stays in one parish and each cycle is a separate enrollment", asy
     assert.equal(photoSaved, true);
     const withPhoto = await withTenant(app, admin, (tx) => findParticipant(tx, id, "ALL"));
     assert.equal(withPhoto?.photoPath, `tenants/${parishA.id}/participants/${id}/photo.jpg`);
+    const documentId = "11111111-1111-4111-8111-111111111111";
+    const documentSaved = await withTenant(app, admin, (tx) =>
+      saveDocument(tx, {
+        id: documentId,
+        participantId: id,
+        type: "baptism_cert",
+        fileName: "baptism.pdf",
+        storagePath: `tenants/${parishA.id}/participants/${id}/documents/${documentId}.pdf`,
+        contentType: "application/pdf",
+        sizeBytes: 12,
+        groupIds: "ALL",
+      }),
+    );
+    assert.equal(documentSaved, documentId);
+    const listed = await withTenant(app, admin, (tx) => listDocuments(tx, id, "ALL"));
+    assert.equal(listed[0]?.fileName, "baptism.pdf");
     const otherParish = await withTenant(
       app,
       { tenantId: parishB.id, userId: adminId, role: "parish_admin" },
@@ -856,6 +887,17 @@ test("a person stays in one parish and each cycle is a separate enrollment", asy
           groupIds: "ALL",
         }),
         person: await findParticipant(tx, id, "ALL"),
+        documents: await listDocuments(tx, id, "ALL"),
+        documentSaved: await saveDocument(tx, {
+          id: "22222222-2222-4222-8222-222222222222",
+          participantId: id,
+          type: "other",
+          fileName: "other.pdf",
+          storagePath: "tenants/other/participants/other/documents/other.pdf",
+          contentType: "application/pdf",
+          sizeBytes: 12,
+          groupIds: "ALL",
+        }),
         renamed: await updateParticipant(tx, {
           id,
           firstName: "Other",
@@ -877,6 +919,8 @@ test("a person stays in one parish and each cycle is a separate enrollment", asy
     assert.equal(otherParish.pastoralSaved, false);
     assert.equal(otherParish.photoSaved, false);
     assert.equal(otherParish.person, null);
+    assert.equal(otherParish.documents.length, 0);
+    assert.equal(otherParish.documentSaved, null);
     const audits = await owner<{ action: string }[]>`
       select action from public.audit_events
       where tenant_id = ${parishA.id}
@@ -885,6 +929,7 @@ test("a person stays in one parish and each cycle is a separate enrollment", asy
           'participant.updated',
           'participant.sacraments_saved',
           'participant.pastoral_saved',
+          'participant.document_saved',
           'enrollment.created',
           'enrollment.updated'
         )
@@ -897,6 +942,7 @@ test("a person stays in one parish and each cycle is a separate enrollment", asy
         "enrollment.created",
         "enrollment.updated",
         "participant.created",
+        "participant.document_saved",
         "participant.pastoral_saved",
         "participant.sacraments_saved",
         "participant.updated",
@@ -905,6 +951,7 @@ test("a person stays in one parish and each cycle is a separate enrollment", asy
   } finally {
     for (const parishId of [parishA.id, parishB.id]) {
       await owner`delete from public.audit_events where tenant_id = ${parishId}`;
+      await owner`delete from tenant.documents where tenant_id = ${parishId}`;
       await owner`delete from tenant.participant_sacraments where tenant_id = ${parishId}`;
       await owner`delete from tenant.participant_pastoral where tenant_id = ${parishId}`;
       await owner`delete from tenant.enrollments where tenant_id = ${parishId}`;

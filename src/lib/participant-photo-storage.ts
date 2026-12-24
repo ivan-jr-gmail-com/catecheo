@@ -39,3 +39,16 @@ export async function removeParticipantPhoto(path: string): Promise<void> {
   const admin = await storageAdmin();
   await admin.storage.from(PHOTO_BUCKET).remove([path]);
 }
+
+export async function uploadParticipantFile(
+  path: string,
+  bytes: Uint8Array,
+  contentType: string,
+): Promise<boolean> {
+  const admin = await storageAdmin();
+  const { error } = await admin.storage.from(PHOTO_BUCKET).upload(path, bytes, {
+    contentType,
+    upsert: false,
+  });
+  return !error;
+}

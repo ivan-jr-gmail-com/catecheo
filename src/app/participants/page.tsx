@@ -14,7 +14,12 @@ import { getHostContext } from "@/lib/get-host-context";
 import { getTenantContext } from "@/lib/get-tenant-context";
 import { groupLabel } from "@/lib/invitation";
 import { addPerson } from "@/lib/participant-actions";
-import { parseParticipantSearch, participantSearchPattern } from "@/lib/participant";
+import {
+  parseLanguageFilter,
+  parseParticipantSearch,
+  participantSearchPattern,
+  participantsListSearch,
+} from "@/lib/participant";
 import { searchParticipants } from "@/lib/participant-store";
 import { listCycles, listGroups } from "@/lib/parish-store";
 
@@ -29,7 +34,7 @@ const UUID =
 export default async function ParticipantsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; error?: string; edit?: string }>;
+  searchParams: Promise<{ q?: string; lang?: string; error?: string; edit?: string }>;
 }) {
   const host = await getHostContext();
   if (host.area !== "parish") notFound();
@@ -48,13 +53,20 @@ export default async function ParticipantsPage({
 
   const params = await searchParams;
   const query = parseParticipantSearch(params.q ?? "") ?? "";
+  const language = parseLanguageFilter(params.lang ?? "");
+  const listSearch = participantsListSearch(query, language);
   if (params.edit && UUID.test(params.edit)) {
-    redirect(query ? `/participants/${params.edit}?q=${encodeURIComponent(query)}` : `/participants/${params.edit}`);
+    redirect(`/participants/${params.edit}${listSearch}`);
   }
   const pattern = participantSearchPattern(query);
   const session = { tenantId: ctx.tenant.id, userId: ctx.user.id, role: ctx.membership.role };
   const data = await withTenant(session, async (tx) => ({
-    people: await searchParticipants(tx, { query, pattern, groupIds: ctx.groupIds }),
+    people: await searchParticipants(tx, {
+      query,
+      pattern,
+      groupIds: ctx.groupIds,
+      language: language || null,
+    }),
     cycles: await listCycles(tx),
     groups: await listGroups(tx),
   }));
@@ -75,13 +87,22 @@ export default async function ParticipantsPage({
       {params.error === "invalid" ? (
         <p className="text-base text-destructive" role="alert">{copy.invalid}</p>
       ) : null}
-      <form action="/participants" className="flex flex-col gap-4 sm:flex-row sm:items-end">
-        <div className="flex-1">
+      <form action="/participants" className="flex flex-col gap-4 lg:flex-row lg:items-end">
+        <div className="min-w-0 flex-1">
           <Field label={copy.query} htmlFor="q">
-            <Input name="q" defaultValue={query} maxLength={80} />
+            <Input id="q" name="q" defaultValue={query} maxLength={80} />
           </Field>
         </div>
-        <Button type="submit">{copy.search}</Button>
+        <div className="min-w-0 lg:w-52">
+          <Field label={copy.language} htmlFor="lang">
+            <select id="lang" name="lang" className={selectClass} defaultValue={language}>
+              <option value="">{copy.allLanguages}</option>
+              <option value="en">{dictionary.language.english}</option>
+              <option value="es">{dictionary.language.spanish}</option>
+            </select>
+          </Field>
+        </div>
+        <Button type="submit" className="w-full lg:w-auto">{copy.search}</Button>
       </form>
       <DataList
         caption={copy.title}
@@ -94,7 +115,7 @@ export default async function ParticipantsPage({
             header: copy.query,
             primary: true,
             cell: (person) => (
-              <Link href={personHref(person.id, query)} className="flex items-center gap-3 underline-offset-4 hover:underline">
+              <Link href={personHref(person.id, listSearch)} className="flex min-w-0 items-center gap-3 underline-offset-4 hover:underline">
                 <ParticipantPhoto
                   participantId={person.id}
                   firstName={person.firstName}
@@ -103,12 +124,17 @@ export default async function ParticipantsPage({
                   updatedAt={person.updatedAt}
                   size="sm"
                 />
-                <span>
+                <span className="min-w-0 break-words">
                   {person.firstName} {person.lastName}
                   {person.preferredName ? ` (${person.preferredName})` : ""}
                 </span>
               </Link>
             ),
+          },
+          {
+            id: "language",
+            header: copy.language,
+            cell: (person) => (person.language === "es" ? dictionary.language.spanish : dictionary.language.english),
           },
           {
             id: "contact",
@@ -131,7 +157,7 @@ export default async function ParticipantsPage({
             header: copy.open,
             cell: (person) => (
               <Button asChild variant="outline">
-                <Link href={personHref(person.id, query)}>{copy.open}</Link>
+                <Link href={personHref(person.id, listSearch)}>{copy.open}</Link>
               </Button>
             ),
           },
@@ -198,6 +224,6 @@ export default async function ParticipantsPage({
   );
 }
 
-function personHref(id: string, query: string): string {
-  return query ? `/participants/${id}?q=${encodeURIComponent(query)}` : `/participants/${id}`;
+function personHref(id: string, listSearch: string): string {
+  return `/participants/${id}${listSearch}`;
 }
